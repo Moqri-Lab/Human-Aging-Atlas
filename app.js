@@ -392,13 +392,26 @@ function bindRevealers() {
   });
 }
 
-function detailDisclosure(title, content, open = false, id = "") {
+function detailDisclosure(title, content, options = {}) {
   if (!content) return "";
+  const { count = null, id = "", open = false } = options;
+  const countLabel = count === 1 ? "1 record" : `${count} records`;
   return `
     <details class="detail-disclosure" ${open ? "open" : ""} ${id ? `id="${id}"` : ""}>
-      <summary>${escapeHtml(title)}</summary>
+      <summary>
+        <span>${escapeHtml(title)}</span>
+        ${count === null ? "" : `<span class="summary-count" aria-label="${countLabel}">${count}</span>`}
+      </summary>
       <div class="detail-disclosure-body">${content}</div>
     </details>`;
+}
+
+function tableDisclosure(title, headers, rows, options = {}) {
+  if (!rows.length) return "";
+  return detailDisclosure(title, tableHtml(headers, rows), {
+    ...options,
+    count: rows.length,
+  });
 }
 
 function identityHeader(typeLabel, id, name, url, sourceLabel) {
@@ -766,15 +779,15 @@ function renderGene(record, focus = "") {
         ${sourceTextBlock(record.summary, summarySource.url, summarySource.label)}
       </section>
       <section class="detail-stack">
-        ${detailDisclosure("Identifiers", tableHtml(["Identifier type", "Value"], idRows))}
-        ${detailDisclosure("Genomics: GenAge", tableHtml(["Evidence basis", "GenAge ID", "Verify"], genAge), false, "genomics")}
-        ${detailDisclosure("Genomics: significant LongevityMap associations", tableHtml(["Population", "Variant", "Publication", "Verify"], longevity), false, "longevity")}
-        ${detailDisclosure("Epigenomics", tableHtml(["CpG site", "Endpoint", "Effect measure", "Estimate", "P value", "Source table", "Publication"], epigenomics), false, "epigenomics")}
-        ${detailDisclosure("Transcriptomics: human multi-tissue chronological-age model", tableHtml(["Slope", "Standard error", "Pearson correlation", "P value", "Adjusted P", "Direction", "Source data", "Study"], transcriptomics), false, "transcriptomics")}
-        ${detailDisclosure("Proteomics: OrganAge", tableHtml(["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAge), false, "proteomics")}
-        ${detailDisclosure("Encoded proteins", tableHtml(["UniProt accession", "Verify"], proteinRows))}
-        ${detailDisclosure("Direct Reactome pathways", tableHtml(["Reactome ID", "Pathway", "Mapped entity", "Verify entity", "Verify pathway"], pathwayRows))}
-        ${detailDisclosure("Associated CpG sites", tableHtml(["CpG site", "Verify"], cpgRows))}
+        ${tableDisclosure("Identifiers", ["Identifier type", "Value"], idRows)}
+        ${tableDisclosure("Genomics: GenAge", ["Evidence basis", "GenAge ID", "Verify"], genAge, { id: "genomics" })}
+        ${tableDisclosure("Genomics: significant LongevityMap associations", ["Population", "Variant", "Publication", "Verify"], longevity, { id: "longevity" })}
+        ${tableDisclosure("Epigenomics", ["CpG site", "Endpoint", "Effect measure", "Estimate", "P value", "Source table", "Publication"], epigenomics, { id: "epigenomics" })}
+        ${tableDisclosure("Transcriptomics: human multi-tissue chronological-age model", ["Slope", "Standard error", "Pearson correlation", "P value", "Adjusted P", "Direction", "Source data", "Study"], transcriptomics, { id: "transcriptomics" })}
+        ${tableDisclosure("Proteomics: OrganAge", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAge, { id: "proteomics" })}
+        ${tableDisclosure("Encoded proteins", ["UniProt accession", "Verify"], proteinRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity", "Verify entity", "Verify pathway"], pathwayRows)}
+        ${tableDisclosure("Associated CpG sites", ["CpG site", "Verify"], cpgRows)}
       </section>
     `,
     "gene",
@@ -829,9 +842,9 @@ function renderCpg(record) {
         ${sourceDescriptions}
       </section>
       <section class="detail-stack">
-        ${detailDisclosure("Genomic position", tableHtml(["Field", "Value"], locationRows), true)}
-        ${detailDisclosure("Source gene annotations", tableHtml(["Gene", "Mapping", "Verify"], mappingRows), true)}
-        ${detailDisclosure("Age and mortality associations", tableHtml(["Source", "Endpoint", "Model", "Effect type", "Effect", "P value", "Source table", "Publication"], evidenceRows), true)}
+        ${tableDisclosure("Genomic position", ["Field", "Value"], locationRows)}
+        ${tableDisclosure("Source gene annotations", ["Gene", "Mapping", "Verify"], mappingRows)}
+        ${tableDisclosure("Age and mortality associations", ["Source", "Endpoint", "Model", "Effect type", "Effect", "P value", "Source table", "Publication"], evidenceRows)}
       </section>
     `,
     "cpg",
@@ -875,9 +888,9 @@ function renderProtein(record) {
         </div>
       </section>
       <section class="detail-stack">
-        ${detailDisclosure("Encoding gene", tableHtml(["Gene", "Verify"], geneRows), true)}
-        ${detailDisclosure("OrganAge evidence", tableHtml(["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAgeRows), true)}
-        ${detailDisclosure("Direct Reactome pathways", tableHtml(["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows))}
+        ${tableDisclosure("Encoding gene", ["Gene", "Verify"], geneRows)}
+        ${tableDisclosure("OrganAge evidence", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAgeRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows)}
       </section>
     `,
     "protein",
@@ -918,9 +931,9 @@ function renderMetabolite(record) {
         ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
       </section>
       <section class="detail-stack">
-        ${detailDisclosure("ChEBI properties", tableHtml(["Property", "Source value"], identityRows), true)}
-        ${detailDisclosure("MetaboAge evidence", tableHtml(["Method", "Reported value", "Uncertainty", "Unit", "Age group", "Sample", "Source table", "Publication"], evidenceRows), true)}
-        ${detailDisclosure("Direct Reactome pathways", tableHtml(["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows))}
+        ${tableDisclosure("ChEBI properties", ["Property", "Source value"], identityRows)}
+        ${tableDisclosure("MetaboAge evidence", ["Method", "Reported value", "Uncertainty", "Unit", "Age group", "Sample", "Source table", "Publication"], evidenceRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows)}
       </section>
     `,
     "metabolite",
@@ -954,9 +967,9 @@ function renderPathway(record) {
         ${sourceTextBlock(record.description, record.recordUrl, record.descriptionSource)}
       </section>
       <section class="detail-stack">
-        ${detailDisclosure("Directly mapped genes", tableHtml(["Gene", "Approved name", "Reactome entity", "Aging evidence", "Verify"], geneRows), true)}
-        ${detailDisclosure("Directly mapped proteins", tableHtml(["UniProt accession", "Reactome entity", "Verify"], proteinRows))}
-        ${detailDisclosure("Directly mapped metabolites", tableHtml(["ChEBI ID", "Reactome entity", "Verify"], metaboliteRows))}
+        ${tableDisclosure("Directly mapped genes", ["Gene", "Approved name", "Reactome entity", "Aging evidence", "Verify"], geneRows)}
+        ${tableDisclosure("Directly mapped proteins", ["UniProt accession", "Reactome entity", "Verify"], proteinRows)}
+        ${tableDisclosure("Directly mapped metabolites", ["ChEBI ID", "Reactome entity", "Verify"], metaboliteRows)}
       </section>
     `,
     "pathway",
