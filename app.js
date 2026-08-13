@@ -1,3 +1,4 @@
+// Human Aging Atlas V3 static application.
 const app = document.getElementById("app");
 const DATA_VERSION = "14";
 

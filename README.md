@@ -1,3 +1,5 @@
+<!-- Repository release refreshed 2026-08-13. -->
+
 # Human Aging Atlas V3
 
 Version 3 is a source-traceable static preview of the Human Aging Atlas. It is

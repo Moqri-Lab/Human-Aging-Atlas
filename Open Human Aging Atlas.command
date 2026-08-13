@@ -1,5 +1,7 @@
 #!/bin/zsh
 
+# Launch the Human Aging Atlas V3 static release locally.
+
 set -u
 
 ATLAS_DIR="$(cd "$(dirname "$0")" && pwd)"
