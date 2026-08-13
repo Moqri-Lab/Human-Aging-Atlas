@@ -1,4 +1,4 @@
-name: Deploy Human Aging Atlas
+name: Deploy Human Aging Atlas V3
 
 on:
   push:
