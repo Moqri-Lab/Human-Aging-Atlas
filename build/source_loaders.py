@@ -144,6 +144,7 @@ def dump_json(path: Path, value: Any, *, pretty: bool = False) -> None:
             indent=2 if pretty else None,
             separators=None if pretty else (",", ":"),
             allow_nan=False,
+            sort_keys=True,
         )
         handle.write("\n")
 
