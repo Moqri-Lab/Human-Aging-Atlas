@@ -62,6 +62,37 @@ def require_url(url: Any, context: str) -> None:
         fail(f"{context}: invalid source URL {url!r}")
 
 
+def require_reactome_pathway_url(
+    url: Any,
+    pathway_id: str,
+    context: str,
+) -> None:
+    require_url(url, context)
+    expected = f"https://reactome.org/content/detail/{pathway_id}"
+    if str(url).rstrip("/") != expected:
+        fail(f"{context}: expected readable pathway URL {expected!r}, got {url!r}")
+
+
+def require_reactome_entity_url(
+    url: Any,
+    pathway_id: str,
+    entity_id: str,
+    context: str,
+) -> None:
+    require_url(url, context)
+    parsed = urlparse(str(url))
+    if (
+        parsed.netloc != "reactome.org"
+        or parsed.path.rstrip("/") != "/PathwayBrowser"
+        or f"/{pathway_id}" not in parsed.fragment
+        or f"SEL={entity_id}" not in parsed.fragment
+    ):
+        fail(
+            f"{context}: expected Reactome PathwayBrowser URL selecting "
+            f"{entity_id} in {pathway_id}, got {url!r}"
+        )
+
+
 def walk(value: Any):
     if isinstance(value, dict):
         yield value
@@ -600,6 +631,11 @@ def validate() -> dict[str, int]:
     audit = load_json(DATA_DIR / "selection-audit.json")
     entities = load_entities(manifest)
 
+    for source in manifest.get("sourceChecksums", []):
+        source_path = str(source.get("path", ""))
+        if Path(source_path).is_absolute() or "/Users/" in source_path:
+            fail(f"absolute local source path published: {source_path}")
+
     if set(entities) != EXPECTED_TYPES:
         fail(f"entity types are {set(entities)}, expected {EXPECTED_TYPES}")
     module_keys = {row["key"] for row in collections["modules"]}
@@ -702,10 +738,27 @@ def validate() -> dict[str, int]:
                     "sourceRow",
                     "sourceUrl",
                     "pathwayUrl",
+                    "browserUrl",
                 ),
                 f"{symbol} pathway {pathway_id}",
             )
-            require_url(pathway["sourceUrl"], f"{symbol} pathway entity")
+            require_reactome_entity_url(
+                pathway["sourceUrl"],
+                pathway_id,
+                pathway["physicalEntityId"],
+                f"{symbol} pathway entity",
+            )
+            require_reactome_entity_url(
+                pathway["browserUrl"],
+                pathway_id,
+                pathway["physicalEntityId"],
+                f"{symbol} pathway browser",
+            )
+            require_reactome_pathway_url(
+                pathway["pathwayUrl"],
+                pathway_id,
+                f"{symbol} pathway page",
+            )
             members = {row["symbol"] for row in pathways[pathway_id]["genes"]}
             if symbol not in members:
                 fail(f"{symbol}: pathway {pathway_id} lacks reciprocal gene")
@@ -793,7 +846,27 @@ def validate() -> dict[str, int]:
         for pathway in protein.get("pathways", []):
             if pathway["id"] not in pathways:
                 fail(f"{protein_id}: unresolved pathway {pathway['id']}")
-            require_url(pathway["sourceUrl"], f"{protein_id} pathway entity")
+            require_fields(
+                pathway,
+                ("sourceUrl", "pathwayUrl", "browserUrl"),
+                f"{protein_id} pathway {pathway['id']}",
+            )
+            member = next(
+                row
+                for row in pathways[pathway["id"]]["proteins"]
+                if row["id"] == protein_id
+            )
+            require_reactome_entity_url(
+                pathway["sourceUrl"],
+                pathway["id"],
+                member["physicalEntityId"],
+                f"{protein_id} pathway entity",
+            )
+            require_reactome_pathway_url(
+                pathway["pathwayUrl"],
+                pathway["id"],
+                f"{protein_id} pathway page",
+            )
             pathway_proteins = {
                 row["id"] for row in pathways[pathway["id"]]["proteins"]
             }
@@ -824,7 +897,27 @@ def validate() -> dict[str, int]:
         for pathway in metabolite.get("pathways", []):
             if pathway["id"] not in pathways:
                 fail(f"{metabolite_id}: unresolved pathway {pathway['id']}")
-            require_url(pathway["sourceUrl"], f"{metabolite_id} pathway entity")
+            require_fields(
+                pathway,
+                ("sourceUrl", "pathwayUrl", "browserUrl"),
+                f"{metabolite_id} pathway {pathway['id']}",
+            )
+            member = next(
+                row
+                for row in pathways[pathway["id"]]["metabolites"]
+                if row["id"] == metabolite_id
+            )
+            require_reactome_entity_url(
+                pathway["sourceUrl"],
+                pathway["id"],
+                member["physicalEntityId"],
+                f"{metabolite_id} pathway entity",
+            )
+            require_reactome_pathway_url(
+                pathway["pathwayUrl"],
+                pathway["id"],
+                f"{metabolite_id} pathway page",
+            )
             pathway_metabolites = {
                 row["id"] for row in pathways[pathway["id"]]["metabolites"]
             }
@@ -872,27 +965,51 @@ def validate() -> dict[str, int]:
             "Reactome pathway name",
         }:
             fail(f"{pathway_id}: invalid description source")
-        require_url(pathway["url"], pathway_id)
-        require_url(pathway["recordUrl"], f"{pathway_id} record")
+        require_reactome_pathway_url(pathway["url"], pathway_id, pathway_id)
+        require_reactome_pathway_url(
+            pathway["recordUrl"],
+            pathway_id,
+            f"{pathway_id} record",
+        )
         for member in pathway["genes"]:
             if member["symbol"] not in genes:
                 fail(f"{pathway_id}: unresolved gene {member['symbol']}")
             if member.get("mappingScope") != "Direct Reactome physical-entity mapping":
                 fail(f"{pathway_id}: indirect gene mapping retained")
-            require_url(member["sourceUrl"], f"{pathway_id} gene")
+            require_reactome_entity_url(
+                member["sourceUrl"],
+                pathway_id,
+                member["physicalEntityId"],
+                f"{pathway_id} gene",
+            )
         for member in pathway.get("proteins", []):
             if member["id"] not in proteins:
                 fail(f"{pathway_id}: unresolved protein {member['id']}")
-            require_url(member["sourceUrl"], f"{pathway_id} protein")
+            require_reactome_entity_url(
+                member["sourceUrl"],
+                pathway_id,
+                member["physicalEntityId"],
+                f"{pathway_id} protein",
+            )
         for member in pathway.get("metabolites", []):
             if member["id"] not in metabolites:
                 fail(f"{pathway_id}: unresolved metabolite {member['id']}")
-            require_url(member["sourceUrl"], f"{pathway_id} metabolite")
+            require_reactome_entity_url(
+                member["sourceUrl"],
+                pathway_id,
+                member["physicalEntityId"],
+                f"{pathway_id} metabolite",
+            )
 
     for record in walk(entities):
         if "reaction" in {key.lower() for key in record}:
             fail("reaction field retained in published entity")
         for value in record.values():
+            if (
+                isinstance(value, str)
+                and "reactome.org/ContentService/" in value
+            ):
+                fail(f"raw Reactome API URL retained in published entity: {value}")
             if isinstance(value, str) and any(
                 phrase.lower() in value.lower()
                 for phrase in FORBIDDEN_GENERATED_PHRASES

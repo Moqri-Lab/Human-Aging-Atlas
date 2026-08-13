@@ -1,6 +1,6 @@
 // Human Aging Atlas V3 static application.
 const app = document.getElementById("app");
-const DATA_VERSION = "14";
+const DATA_VERSION = "15";
 
 const ENTITY_LABELS = {
   gene: "Gene",
@@ -69,6 +69,13 @@ function sourceLink(url, label = "Verify") {
   return safe
     ? `<a class="source-link" href="${escapeHtml(safe)}" target="_blank" rel="noreferrer">${escapeHtml(label)} ↗</a>`
     : "";
+}
+
+function reactomeEntityLink(item) {
+  return sourceLink(
+    item?.browserUrl ?? item?.pathwayUrl ?? item?.sourceUrl,
+    "Open mapped entity",
+  );
 }
 
 function sourceTextBlock(text, url, sourceLabel) {
@@ -743,8 +750,8 @@ function renderGene(record, focus = "") {
     entityLink("pathway", item.id, item.id, "table-link"),
     escapeHtml(item.name),
     escapeHtml(item.physicalEntity ?? ""),
-    sourceLink(item.sourceUrl, "Reactome entity"),
-    sourceLink(item.pathwayUrl, "Pathway"),
+    reactomeEntityLink(item),
+    sourceLink(item.pathwayUrl, "Open pathway"),
   ]);
   const cpgRows = (connections.cpgs ?? []).map((id) => [
     entityLink("cpg", id, id, "table-link"),
@@ -786,7 +793,7 @@ function renderGene(record, focus = "") {
         ${tableDisclosure("Transcriptomics: human multi-tissue chronological-age model", ["Slope", "Standard error", "Pearson correlation", "P value", "Adjusted P", "Direction", "Source data", "Study"], transcriptomics, { id: "transcriptomics" })}
         ${tableDisclosure("Proteomics: OrganAge", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAge, { id: "proteomics" })}
         ${tableDisclosure("Encoded proteins", ["UniProt accession", "Verify"], proteinRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity", "Verify entity", "Verify pathway"], pathwayRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity", "Mapped entity page", "Pathway page"], pathwayRows)}
         ${tableDisclosure("Associated CpG sites", ["CpG site", "Verify"], cpgRows)}
       </section>
     `,
@@ -868,8 +875,8 @@ function renderProtein(record) {
   const pathwayRows = (record.pathways ?? []).map((item) => [
     entityLink("pathway", item.id, item.id, "table-link"),
     escapeHtml(item.name),
-    sourceLink(item.sourceUrl, "Reactome entity"),
-    sourceLink(item.pathwayUrl, "Pathway"),
+    reactomeEntityLink(item),
+    sourceLink(item.pathwayUrl, "Open pathway"),
   ]);
   const geneRows = record.geneSymbol
     ? [[
@@ -890,7 +897,7 @@ function renderProtein(record) {
       <section class="detail-stack">
         ${tableDisclosure("Encoding gene", ["Gene", "Verify"], geneRows)}
         ${tableDisclosure("OrganAge evidence", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAgeRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"], pathwayRows)}
       </section>
     `,
     "protein",
@@ -920,8 +927,8 @@ function renderMetabolite(record) {
   const pathwayRows = (record.pathways ?? []).map((item) => [
     entityLink("pathway", item.id, item.id, "table-link"),
     escapeHtml(item.name),
-    sourceLink(item.sourceUrl, "Reactome entity"),
-    sourceLink(item.pathwayUrl, "Pathway"),
+    reactomeEntityLink(item),
+    sourceLink(item.pathwayUrl, "Open pathway"),
   ]);
   shell(
     `
@@ -933,7 +940,7 @@ function renderMetabolite(record) {
       <section class="detail-stack">
         ${tableDisclosure("ChEBI properties", ["Property", "Source value"], identityRows)}
         ${tableDisclosure("MetaboAge evidence", ["Method", "Reported value", "Uncertainty", "Unit", "Age group", "Sample", "Source table", "Publication"], evidenceRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Verify entity", "Verify pathway"], pathwayRows)}
+        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"], pathwayRows)}
       </section>
     `,
     "metabolite",
@@ -947,29 +954,29 @@ function renderPathway(record) {
     escapeHtml(item.name),
     escapeHtml(item.physicalEntity),
     evidenceBadges(item.evidenceLayers, true),
-    sourceLink(item.sourceUrl, "Reactome entity"),
+    reactomeEntityLink(item),
   ]);
   const proteinRows = (record.proteins ?? []).map((item) => [
     entityLink("protein", item.id, item.id, "table-link"),
     escapeHtml(item.name),
-    sourceLink(item.sourceUrl, "Reactome entity"),
+    reactomeEntityLink(item),
   ]);
   const metaboliteRows = (record.metabolites ?? []).map((item) => [
     entityLink("metabolite", item.id, item.id, "table-link"),
     escapeHtml(item.name),
-    sourceLink(item.sourceUrl, "Reactome entity"),
+    reactomeEntityLink(item),
   ]);
   shell(
     `
-      ${identityHeader("Pathways", record.id, record.name, record.recordUrl, "Reactome ID")}
+      ${identityHeader("Pathways", record.id, record.name, record.url, "Reactome ID")}
       <section class="gene-function">
         <div class="eyebrow">Reactome description</div>
-        ${sourceTextBlock(record.description, record.recordUrl, record.descriptionSource)}
+        ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("Directly mapped genes", ["Gene", "Approved name", "Reactome entity", "Aging evidence", "Verify"], geneRows)}
-        ${tableDisclosure("Directly mapped proteins", ["UniProt accession", "Reactome entity", "Verify"], proteinRows)}
-        ${tableDisclosure("Directly mapped metabolites", ["ChEBI ID", "Reactome entity", "Verify"], metaboliteRows)}
+        ${tableDisclosure("Directly mapped genes", ["Gene", "Approved name", "Mapped entity", "Aging evidence", "Open in Reactome"], geneRows)}
+        ${tableDisclosure("Directly mapped proteins", ["UniProt accession", "Mapped entity", "Open in Reactome"], proteinRows)}
+        ${tableDisclosure("Directly mapped metabolites", ["ChEBI ID", "Mapped entity", "Open in Reactome"], metaboliteRows)}
       </section>
     `,
     "pathway",

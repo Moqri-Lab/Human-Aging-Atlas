@@ -324,9 +324,6 @@ def load_reactome(
             if symbol not in selected or pathway_id not in names:
                 continue
             entity_id = row[1]
-            exact_url = (
-                f"https://reactome.org/ContentService/data/query/{entity_id}"
-            )
             pathway_url = (
                 f"https://reactome.org/content/detail/{pathway_id}"
             )
@@ -343,7 +340,7 @@ def load_reactome(
                         "mappingScope": "Direct Reactome physical-entity mapping",
                         "sourceFile": mapping_path.name,
                         "sourceRow": source_row,
-                        "sourceUrl": exact_url,
+                        "sourceUrl": browser_url,
                         "pathwayUrl": pathway_url,
                         "browserUrl": browser_url,
                     }
@@ -369,9 +366,7 @@ def load_reactome(
             "url": (
                 f"https://reactome.org/content/detail/{pathway_id}"
             ),
-            "recordUrl": (
-                f"https://reactome.org/ContentService/data/query/{pathway_id}"
-            ),
+            "recordUrl": f"https://reactome.org/content/detail/{pathway_id}",
             "genes": sorted(
                 {
                     row["symbol"]: row
@@ -386,8 +381,7 @@ def load_reactome(
                     "source": "Reactome",
                     "relationship": "Direct human physical-entity membership",
                     "sourceUrl": (
-                        "https://reactome.org/ContentService/data/query/"
-                        f"{pathway_id}"
+                        f"https://reactome.org/content/detail/{pathway_id}"
                     ),
                 }
             ],
@@ -506,9 +500,6 @@ def attach_reactome_proteins(
             accession, entity_id, physical_name, pathway_id = row[:4]
             if accession not in proteins or pathway_id not in pathways:
                 continue
-            source_url = (
-                f"https://reactome.org/ContentService/data/query/{entity_id}"
-            )
             pathway_url = (
                 f"https://reactome.org/content/detail/{pathway_id}"
             )
@@ -522,7 +513,7 @@ def attach_reactome_proteins(
                         "evidenceCode": row[6],
                         "sourceFile": path.name,
                         "sourceRow": source_row,
-                        "sourceUrl": source_url,
+                        "sourceUrl": browser_url,
                         "pathwayUrl": pathway_url,
                         "browserUrl": browser_url,
                     }
@@ -533,7 +524,7 @@ def attach_reactome_proteins(
                     "id": pathway_id,
                     "name": pathways[pathway_id]["name"],
                     "source": "Reactome",
-                    "sourceUrl": source_url,
+                    "sourceUrl": browser_url,
                     "pathwayUrl": pathway_url,
                     "browserUrl": browser_url,
                 }
@@ -630,9 +621,6 @@ def attach_reactome_metabolites(
                 continue
             connected.add(chebi_id)
             name = re.sub(r"\s*\[[^\]]+\]\s*$", "", physical_name).strip()
-            source_url = (
-                f"https://reactome.org/ContentService/data/query/{entity_id}"
-            )
             pathway_url = (
                 f"https://reactome.org/content/detail/{pathway_id}"
             )
@@ -646,7 +634,7 @@ def attach_reactome_metabolites(
                         "evidenceCode": row[6],
                         "sourceFile": path.name,
                         "sourceRow": source_row,
-                        "sourceUrl": source_url,
+                        "sourceUrl": browser_url,
                         "pathwayUrl": pathway_url,
                         "browserUrl": browser_url,
                     }
@@ -657,7 +645,7 @@ def attach_reactome_metabolites(
                     "id": pathway_id,
                     "name": pathways[pathway_id]["name"],
                     "source": "Reactome",
-                    "sourceUrl": source_url,
+                    "sourceUrl": browser_url,
                     "pathwayUrl": pathway_url,
                     "browserUrl": browser_url,
                 }

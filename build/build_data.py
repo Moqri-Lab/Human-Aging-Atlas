@@ -49,7 +49,7 @@ from source_loaders import (
 
 
 GENE_LIMIT = 1000
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 PRIORITY_GENE_SYMBOLS = (
     "TP53",
     "APOE",
@@ -266,16 +266,34 @@ def field_coverage(records: dict[str, dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def manifest_source_path(path: Path) -> str:
+    for root, label in (
+        (DOWNLOADS, "atlas_dataset_downloads/files"),
+        (PUBLIC_ATLAS, "legacy_atlas"),
+        (
+            Path(__file__).resolve().parent.parent,
+            "human-aging-atlas-v3-internal",
+        ),
+    ):
+        try:
+            return str(Path(label) / path.relative_to(root))
+        except ValueError:
+            continue
+    return path.name
+
+
 def build() -> dict[str, Any]:
     if DATA_DIR.exists():
         shutil.rmtree(DATA_DIR)
     DATA_DIR.mkdir(parents=True)
     CHUNKS_DIR.mkdir(parents=True)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(
-        PUBLIC_ATLAS / "assets" / "atlas-logo.png",
-        ASSETS_DIR / "atlas-logo.png",
-    )
+    logo_path = ASSETS_DIR / "atlas-logo.png"
+    if not logo_path.exists():
+        shutil.copy2(
+            PUBLIC_ATLAS / "assets" / "atlas-logo.png",
+            logo_path,
+        )
 
     all_genes = load_public_genes()
     ranked = rank_gene_candidates(all_genes)
@@ -676,7 +694,7 @@ def build() -> dict[str, Any]:
         "modules": list(MODULES),
         "entities": manifest_entities,
         "sourceChecksums": [
-            {"path": str(path), "sha256": sha256(path)}
+            {"path": manifest_source_path(path), "sha256": sha256(path)}
             for path in source_paths
             if path.exists()
         ],

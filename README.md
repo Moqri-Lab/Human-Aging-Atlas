@@ -17,7 +17,11 @@ evidence areas:
 
 Gene, protein, and metabolite pathway links come directly from the
 corresponding Reactome physical-entity mapping files. Shared pathway membership
-is not converted into a gene-metabolite relationship.
+is not converted into a gene-metabolite relationship. Public mapped-entity
+links open the Reactome Pathway Browser with the source entity selected, and
+pathway links open the readable Reactome pathway page. Reactome ContentService
+URLs are used only during source ingestion and are never published as website
+verification links.
 
 Gene descriptions come from NCBI Gene and fall back to the exact HGNC approved
 name when NCBI does not provide a summary. CpG descriptions are the exact
