@@ -21,7 +21,7 @@
       ]
     },
     {
-      "description": "Human multi-tissue expression associations with age.",
+      "description": "Human multi-tissue gene-expression associations with chronological age.",
       "key": "transcriptomics",
       "label": "Transcriptomics",
       "primaryType": "gene",

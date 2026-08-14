@@ -4794,7 +4794,7 @@
     ],
     "publishedCount": 1000
   },
-  "generatedAt": "2026-08-14T18:12:42+00:00",
+  "generatedAt": "2026-08-14T19:19:38+00:00",
   "modules": [
     {
       "description": "Curated aging genes and human longevity associations.",
@@ -4817,7 +4817,7 @@
       ]
     },
     {
-      "description": "Human multi-tissue expression associations with age.",
+      "description": "Human multi-tissue gene-expression associations with chronological age.",
       "key": "transcriptomics",
       "label": "Transcriptomics",
       "primaryType": "gene",

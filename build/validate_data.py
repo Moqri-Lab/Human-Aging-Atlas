@@ -944,6 +944,36 @@ def validate() -> dict[str, int]:
         )
         if row.get("modules") != expected_modules:
             fail(f"{row['type']} {row['id']}: search-index modules differ")
+        if row["type"] == "gene":
+            transcriptomic = entity.get("evidence", {}).get(
+                "transcriptomic", []
+            )
+            indexed = row.get("details", {}).get("transcriptomic")
+            if transcriptomic:
+                if not indexed:
+                    fail(
+                        f"gene {row['id']}: transcriptomic search fields missing"
+                    )
+                source_record = transcriptomic[0]
+                expected_transcriptomic = {
+                    "endpoint": source_record.get("endpoint"),
+                    "slope": source_record.get("slope"),
+                    "standardError": source_record.get("standardError"),
+                    "pearsonCorrelation": source_record.get(
+                        "pearsonCorrelation"
+                    ),
+                    "adjustedPValue": source_record.get("adjustedPValue"),
+                    "sourceUrl": source_record.get("sourceUrl"),
+                    "publicationUrl": source_record.get("publicationUrl"),
+                }
+                if indexed != expected_transcriptomic:
+                    fail(
+                        f"gene {row['id']}: transcriptomic search fields differ"
+                    )
+            elif indexed is not None:
+                fail(
+                    f"gene {row['id']}: unexpected transcriptomic search fields"
+                )
 
     for entity_type in (
         "gene",

@@ -1,6 +1,6 @@
 // Human Aging Atlas V3 static application.
 const app = document.getElementById("app");
-const DATA_VERSION = "16";
+const DATA_VERSION = "18";
 const PAGE_SIZE = 100;
 
 const ENTITY_LABELS = {
@@ -713,19 +713,39 @@ function moduleTableDefinition(moduleKey) {
     },
     transcriptomics: {
       headers: [
-        moduleSortHeader("id", "Human gene"),
+        moduleSortHeader("id", "Gene symbol"),
         moduleSortHeader("name", "Approved name"),
-        "Location",
-        "Evidence layers",
+        "Slope",
+        "SE",
+        "Pearson r",
+        "Adjusted P",
+        "Other evidence",
         "Verify",
       ],
-      row: (record) => [
-        entityLink("gene", record.id, record.id, "table-link", "transcriptomics"),
-        escapeHtml(record.name),
-        formatValue(record.details?.location),
-        evidenceBadges(record.evidenceLayers),
-        sourceLinksForGene(record, "transcriptomics"),
-      ],
+      row: (record) => {
+        const tAge = record.details?.transcriptomic ?? {};
+        const otherLayers = (record.evidenceLayers ?? []).filter(
+          (layer) => layer.key !== "transcriptomics",
+        );
+        return [
+          entityLink("gene", record.id, record.id, "table-link", "transcriptomics"),
+          escapeHtml(record.name),
+          sourcedValue(scientific(tAge.slope), tAge.sourceUrl),
+          sourcedValue(scientific(tAge.standardError), tAge.sourceUrl),
+          sourcedValue(scientific(tAge.pearsonCorrelation), tAge.sourceUrl),
+          sourcedValue(
+            scientific(tAge.adjustedPValue?.value ?? tAge.adjustedPValue),
+            tAge.sourceUrl,
+          ),
+          otherLayers.length ? evidenceBadges(otherLayers) : "—",
+          [
+            sourceLink(tAge.sourceUrl, "Supplementary Table 2 (XLSX)"),
+            sourceLink(tAge.publicationUrl, "Nature study"),
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ];
+      },
     },
     proteomics: {
       headers: [
@@ -1525,7 +1545,7 @@ function connectionsMap() {
         <p>Select an area to inspect its source records.</p>
       </div>
       <div class="connection-map" aria-label="Connected human evidence map">
-        <svg viewBox="0 0 1260 390" role="img" aria-label="Gene connects to transcript and protein. Epigenomics annotates the transition from gene to transcript. Protein and metabolite records connect directly to pathways.">
+        <svg viewBox="0 0 1260 390" role="img" aria-label="Connected evidence areas: Genomics, Epigenomics, Transcriptomics, Proteomics, Metabolomics, and Pathways.">
           <defs>
             <marker id="arrow" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto">
               <path d="M0,0 L5,2.5 L0,5 Z"></path>
@@ -1545,40 +1565,46 @@ function connectionsMap() {
           <a href="#/module/genomics" class="svg-node" aria-label="Open Genomics">
             <rect x="90" y="126" width="160" height="78"></rect>
             <line class="node-accent gold" x1="90" y1="126" x2="250" y2="126"></line>
-            <text class="node-title" x="170" y="153">Gene</text>
+            <text class="node-title" x="170" y="151">Genomics</text>
             <text class="node-source node-source-compact" x="170" y="173">
-              <tspan x="170" dy="0">GenAge</tspan>
-              <tspan x="170" dy="14">LongevityMap</tspan>
+              <tspan x="170" dy="0">Genes</tspan>
+              <tspan x="170" dy="14">GenAge · LongevityMap</tspan>
             </text>
           </a>
           <a href="#/module/transcriptomics" class="svg-node" aria-label="Open Transcriptomics">
             <rect x="365" y="126" width="160" height="78"></rect>
             <line class="node-accent teal" x1="365" y1="126" x2="525" y2="126"></line>
-            <text class="node-title" x="445" y="153">Transcript</text>
-            <text class="node-source" x="445" y="177">Human tAge</text>
+            <text class="node-title node-title-compact" x="445" y="151">Transcriptomics</text>
+            <text class="node-source node-source-compact" x="445" y="173">
+              <tspan x="445" dy="0">Gene-level expression</tspan>
+              <tspan x="445" dy="14">Human tAge</tspan>
+            </text>
           </a>
           <a href="#/module/proteomics" class="svg-node" aria-label="Open Proteomics">
             <rect x="640" y="126" width="160" height="78"></rect>
             <line class="node-accent teal" x1="640" y1="126" x2="800" y2="126"></line>
-            <text class="node-title" x="720" y="153">Protein</text>
-            <text class="node-source" x="720" y="177">OrganAge</text>
+            <text class="node-title" x="720" y="153">Proteomics</text>
+            <text class="node-source" x="720" y="177">Proteins · OrganAge</text>
           </a>
           <a href="#/module/epigenomics" class="svg-node" aria-label="Open Epigenomics">
             <rect x="90" y="271" width="160" height="78"></rect>
             <line class="node-accent teal" x1="90" y1="271" x2="250" y2="271"></line>
             <text class="node-title" x="170" y="298">Epigenomics</text>
-            <text class="node-source" x="170" y="322">cAge · bAge</text>
+            <text class="node-source" x="170" y="322">CpG sites · cAge · bAge</text>
           </a>
           <a href="#/module/metabolomics" class="svg-node" aria-label="Open Metabolomics">
             <rect x="640" y="271" width="160" height="78"></rect>
             <line class="node-accent teal" x1="640" y1="271" x2="800" y2="271"></line>
-            <text class="node-title" x="720" y="298">Metabolite</text>
-            <text class="node-source" x="720" y="322">MetaboAge DB</text>
+            <text class="node-title" x="720" y="296">Metabolomics</text>
+            <text class="node-source node-source-compact" x="720" y="318">
+              <tspan x="720" dy="0">Metabolites</tspan>
+              <tspan x="720" dy="14">MetaboAge DB</tspan>
+            </text>
           </a>
           <a href="#/module/pathways" class="svg-node" aria-label="Open Pathways">
             <rect x="930" y="126" width="160" height="78"></rect>
             <line class="node-accent teal" x1="930" y1="126" x2="1090" y2="126"></line>
-            <text class="node-title" x="1010" y="153">Pathway</text>
+            <text class="node-title" x="1010" y="153">Pathways</text>
             <text class="node-source" x="1010" y="177">Reactome</text>
           </a>
         </svg>

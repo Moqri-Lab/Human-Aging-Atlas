@@ -95,7 +95,10 @@ MODULES = (
         "label": "Transcriptomics",
         "primaryType": "gene",
         "sources": ["tAge"],
-        "description": "Human multi-tissue expression associations with age.",
+        "description": (
+            "Human multi-tissue gene-expression associations with "
+            "chronological age."
+        ),
     },
     {
         "key": "proteomics",
@@ -487,6 +490,14 @@ def build() -> dict[str, Any]:
             details: dict[str, Any] = {}
             if entity_type == "gene":
                 annotation = record["annotation"]
+                transcriptomic_records = record["evidence"].get(
+                    "transcriptomic", []
+                )
+                transcriptomic_record = (
+                    transcriptomic_records[0]
+                    if transcriptomic_records
+                    else None
+                )
                 aliases = (
                     annotation.get("aliases", [])
                     + annotation.get("previousSymbols", [])
@@ -496,6 +507,31 @@ def build() -> dict[str, Any]:
                 details = {
                     "location": annotation.get("chromosomeLocation"),
                     "sourceUrl": record["summarySource"]["url"],
+                    "transcriptomic": (
+                        {
+                            "endpoint": transcriptomic_record.get(
+                                "endpoint"
+                            ),
+                            "slope": transcriptomic_record.get("slope"),
+                            "standardError": transcriptomic_record.get(
+                                "standardError"
+                            ),
+                            "pearsonCorrelation": transcriptomic_record.get(
+                                "pearsonCorrelation"
+                            ),
+                            "adjustedPValue": transcriptomic_record.get(
+                                "adjustedPValue"
+                            ),
+                            "sourceUrl": transcriptomic_record.get(
+                                "sourceUrl"
+                            ),
+                            "publicationUrl": transcriptomic_record.get(
+                                "publicationUrl"
+                            ),
+                        }
+                        if transcriptomic_record
+                        else None
+                    ),
                     "evidenceSourceUrls": {
                         **(
                             {

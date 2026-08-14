@@ -1266,6 +1266,10 @@ tbody tr:hover {
   dominant-baseline: middle;
 }
 
+.svg-node .node-title-compact {
+  font-size: 15px;
+}
+
 .svg-node .node-source {
   fill: #5c7079;
   font-family: var(--sans);
