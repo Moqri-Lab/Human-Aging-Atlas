@@ -30,7 +30,7 @@
       ]
     },
     {
-      "description": "Human protein records with OrganAge evidence.",
+      "description": "Human protein records with OrganAge evidence and source-backed UniProtKB identity.",
       "key": "proteomics",
       "label": "Proteomics",
       "primaryType": "protein",
@@ -107,7 +107,7 @@
       "url": "https://www.metaboage.info/static/website/variation-data.xlsx"
     },
     {
-      "group": "Connected context",
+      "group": "Related entities",
       "layer": "pathways",
       "name": "Reactome",
       "role": "Direct human gene, protein, and metabolite pathway mappings",

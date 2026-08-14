@@ -102,7 +102,10 @@ MODULES = (
         "label": "Proteomics",
         "primaryType": "protein",
         "sources": ["OrganAge", "UniProtKB"],
-        "description": "Human protein records with OrganAge evidence.",
+        "description": (
+            "Human protein records with OrganAge evidence and "
+            "source-backed UniProtKB identity."
+        ),
     },
     {
         "key": "metabolomics",
@@ -315,7 +318,7 @@ def build() -> dict[str, Any]:
         if genes[protein["geneSymbol"]]
         .get("evidence", {})
         .get("organAge")
-        and protein.get("function")
+        and protein.get("description")
     }
     gene_proteins = {
         symbol: [
@@ -541,6 +544,8 @@ def build() -> dict[str, Any]:
                 ]
                 details = {
                     "geneSymbols": aliases,
+                    "geneCount": len(aliases),
+                    "agingRecordCount": len(record["agingEvidence"]),
                     "endpoints": sorted(
                         {
                             row["endpoint"]
@@ -561,6 +566,10 @@ def build() -> dict[str, Any]:
                     ]
                 details = {
                     "geneSymbol": record.get("geneSymbol"),
+                    "organAgeRecordCount": len(
+                        record.get("organAgeEvidence", [])
+                    ),
+                    "pathwayCount": len(record.get("pathways", [])),
                     "hasOrganAgeEvidence": bool(
                         record.get("organAgeEvidence")
                     ),
@@ -578,6 +587,10 @@ def build() -> dict[str, Any]:
                         }
                     ]
                 details = {
+                    "agingRecordCount": len(
+                        record.get("agingEvidence", [])
+                    ),
+                    "pathwayCount": len(record.get("pathways", [])),
                     "hasAgingEvidence": bool(record.get("agingEvidence")),
                     "hasPathways": bool(record.get("pathways")),
                     "sourceUrl": record["url"],
@@ -589,6 +602,9 @@ def build() -> dict[str, Any]:
                     for member in record.get("genes", [])
                 ]
                 details = {
+                    "geneCount": len(record.get("genes", [])),
+                    "proteinCount": len(record.get("proteins", [])),
+                    "metaboliteCount": len(record.get("metabolites", [])),
                     "memberTypes": [
                         label
                         for label, rows in (

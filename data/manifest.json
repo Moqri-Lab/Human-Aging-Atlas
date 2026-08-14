@@ -4648,10 +4648,11 @@
         "protein-003.json",
         "protein-004.json"
       ],
-      "count": 109,
+      "count": 111,
       "idToChunk": {
         "O00305": "protein-000.json",
         "O00499": "protein-000.json",
+        "O14668": "protein-000.json",
         "O43586": "protein-000.json",
         "O43813": "protein-000.json",
         "O60759": "protein-000.json",
@@ -4674,7 +4675,7 @@
         "P04179": "protein-000.json",
         "P04424": "protein-000.json",
         "P05164": "protein-000.json",
-        "P06727": "protein-000.json",
+        "P06727": "protein-001.json",
         "P06737": "protein-001.json",
         "P07306": "protein-001.json",
         "P07948": "protein-001.json",
@@ -4699,7 +4700,7 @@
         "P20333": "protein-001.json",
         "P20963": "protein-001.json",
         "P21854": "protein-001.json",
-        "P24557": "protein-001.json",
+        "P24557": "protein-002.json",
         "P25189": "protein-002.json",
         "P27169": "protein-002.json",
         "P27930": "protein-002.json",
@@ -4733,15 +4734,16 @@
         "Q86UX7": "protein-003.json",
         "Q86YW5": "protein-003.json",
         "Q8IYJ0": "protein-002.json",
-        "Q8IZU9": "protein-002.json",
+        "Q8IZU9": "protein-003.json",
         "Q8N3J6": "protein-003.json",
         "Q8NFP4": "protein-003.json",
         "Q8WXI8": "protein-003.json",
         "Q96DN0": "protein-003.json",
-        "Q96F46": "protein-003.json",
-        "Q96IY4": "protein-003.json",
+        "Q96F46": "protein-004.json",
+        "Q96IY4": "protein-004.json",
         "Q96SR6": "protein-004.json",
         "Q99490": "protein-004.json",
+        "Q9BQI7": "protein-003.json",
         "Q9BY11": "protein-003.json",
         "Q9BYH1": "protein-003.json",
         "Q9BZR6": "protein-003.json",
@@ -4792,7 +4794,7 @@
     ],
     "publishedCount": 1000
   },
-  "generatedAt": "2026-08-13T16:04:12+00:00",
+  "generatedAt": "2026-08-14T18:12:42+00:00",
   "modules": [
     {
       "description": "Curated aging genes and human longevity associations.",
@@ -4824,7 +4826,7 @@
       ]
     },
     {
-      "description": "Human protein records with OrganAge evidence.",
+      "description": "Human protein records with OrganAge evidence and source-backed UniProtKB identity.",
       "key": "proteomics",
       "label": "Proteomics",
       "primaryType": "protein",

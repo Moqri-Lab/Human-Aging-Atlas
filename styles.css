@@ -825,8 +825,47 @@ tbody tr:hover {
   display: block;
   min-width: 130px;
   min-height: 42px;
-  margin: 16px auto 0;
+  margin: 0;
   padding: 8px 18px;
+}
+
+.result-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 58px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-count {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.show-all {
+  min-width: 92px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.show-all:hover {
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 .empty-state {
@@ -1013,7 +1052,7 @@ tbody tr:hover {
 }
 
 .summary-count {
-  min-width: 34px;
+  min-width: max-content;
   margin-left: auto;
   padding: 2px 8px;
   border: 1px solid var(--line-strong);
@@ -1021,6 +1060,8 @@ tbody tr:hover {
   color: #51666f;
   background: var(--white);
   font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
   text-align: center;
 }
 
@@ -1035,6 +1076,40 @@ tbody tr:hover {
 }
 
 .detail-disclosure-body h3:first-child {
+  margin-top: 0;
+}
+
+.detail-group + .detail-group {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-group-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 12px;
+}
+
+.detail-group-heading h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.detail-group-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.detail-group .table-wrap {
   margin-top: 0;
 }
 
@@ -1417,12 +1492,14 @@ tbody tr:hover {
   }
 
   .entity-header,
-  .section-heading {
+  .section-heading,
+  .detail-group-heading {
     align-items: start;
     flex-direction: column;
   }
 
-  .section-heading p {
+  .section-heading p,
+  .detail-group-heading p {
     text-align: left;
   }
 
@@ -1437,6 +1514,20 @@ tbody tr:hover {
 
   .source-actions {
     align-items: flex-start;
+  }
+
+  .result-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .result-actions {
+    width: 100%;
+  }
+
+  .result-actions .show-more,
+  .result-actions .show-all {
+    flex: 1 1 0;
   }
 
   .site-footer {

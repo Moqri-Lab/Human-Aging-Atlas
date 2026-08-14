@@ -900,7 +900,7 @@ def source_definitions() -> list[dict[str, Any]]:
         },
         {
             "name": "Reactome",
-            "group": "Connected context",
+            "group": "Related entities",
             "layer": "pathways",
             "role": "Direct human gene, protein, and metabolite pathway mappings",
             "url": "https://reactome.org/",

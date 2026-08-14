@@ -1,6 +1,7 @@
 // Human Aging Atlas V3 static application.
 const app = document.getElementById("app");
-const DATA_VERSION = "15";
+const DATA_VERSION = "16";
+const PAGE_SIZE = 100;
 
 const ENTITY_LABELS = {
   gene: "Gene",
@@ -32,8 +33,21 @@ const state = {
   collections: null,
   searchIndex: [],
   chunkCache: new Map(),
-  atlas: { query: "", sort: "gene", direction: "asc", page: 1 },
-  module: { key: "", query: "", sort: "id", direction: "asc", page: 1 },
+  atlas: {
+    query: "",
+    sort: "gene",
+    direction: "asc",
+    page: 1,
+    showAll: false,
+  },
+  module: {
+    key: "",
+    query: "",
+    sort: "id",
+    direction: "asc",
+    page: 1,
+    showAll: false,
+  },
 };
 
 let tableSequence = 0;
@@ -138,6 +152,16 @@ function scientific(value) {
   return Math.abs(number) < 0.001
     ? number.toExponential(2)
     : Number(number.toPrecision(4)).toString();
+}
+
+function confidenceInterval(low, high) {
+  if (
+    (low === null || low === undefined || low === "") &&
+    (high === null || high === undefined || high === "")
+  ) {
+    return "—";
+  }
+  return `${scientific(low)} to ${scientific(high)}`;
 }
 
 function naturalCompare(left, right) {
@@ -333,6 +357,33 @@ function pageHeader(eyebrow, title, description = "") {
     </header>`;
 }
 
+function pluralize(count, singular, plural = `${singular}s`) {
+  return count === 1 ? singular : plural;
+}
+
+function resultControls(scope, shown, total, singular, plural) {
+  const noun = pluralize(total, singular, plural);
+  const remaining = Math.max(total - shown, 0);
+  return `
+    <div class="result-controls">
+      <span class="result-count">Showing ${shown.toLocaleString()} of ${total.toLocaleString()} ${escapeHtml(noun)}</span>
+      ${
+        remaining
+          ? `<div class="result-actions">
+              <button class="show-more" id="${scope}-show-more">Show next ${Math.min(PAGE_SIZE, remaining).toLocaleString()}</button>
+              <button class="show-all" id="${scope}-show-all">Show all</button>
+            </div>`
+          : ""
+      }
+    </div>`;
+}
+
+function moduleSortHeader(key, label) {
+  const active = state.module.sort === key;
+  const arrow = active ? (state.module.direction === "asc" ? " ↑" : " ↓") : "";
+  return `<button class="sort-button" data-module-sort="${key}">${escapeHtml(label + arrow)}</button>`;
+}
+
 function searchRecords(query, moduleKey = "") {
   const needle = normalize(query);
   const module = moduleKey ? moduleDefinition(moduleKey) : null;
@@ -401,13 +452,21 @@ function bindRevealers() {
 
 function detailDisclosure(title, content, options = {}) {
   if (!content) return "";
-  const { count = null, id = "", open = false } = options;
-  const countLabel = count === 1 ? "1 record" : `${count} records`;
+  const {
+    count = null,
+    countNoun = "record",
+    id = "",
+    open = false,
+  } = options;
+  const countLabel =
+    count === null
+      ? ""
+      : `${count} ${countNoun}${count === 1 ? "" : "s"}`;
   return `
     <details class="detail-disclosure" ${open ? "open" : ""} ${id ? `id="${id}"` : ""}>
       <summary>
         <span>${escapeHtml(title)}</span>
-        ${count === null ? "" : `<span class="summary-count" aria-label="${countLabel}">${count}</span>`}
+        ${count === null ? "" : `<span class="summary-count">${escapeHtml(countLabel)}</span>`}
       </summary>
       <div class="detail-disclosure-body">${content}</div>
     </details>`;
@@ -419,6 +478,24 @@ function tableDisclosure(title, headers, rows, options = {}) {
     ...options,
     count: rows.length,
   });
+}
+
+function detailGroup(title, content, description = "", id = "") {
+  if (!content) return "";
+  return `
+    <section class="detail-group" ${id ? `id="${id}"` : ""}>
+      <div class="detail-group-heading">
+        <h3>${escapeHtml(title)}</h3>
+        ${description ? `<p>${escapeHtml(description)}</p>` : ""}
+      </div>
+      ${content}
+    </section>`;
+}
+
+function groupedDisclosure(title, groups, options = {}) {
+  const content = groups.filter(Boolean).join("");
+  if (!content) return "";
+  return detailDisclosure(title, content, options);
 }
 
 function identityHeader(typeLabel, id, name, url, sourceLabel) {
@@ -457,6 +534,21 @@ function sourceLinksForGene(record, layer) {
     .join(" ");
 }
 
+function compactCounts(items, showZero = false) {
+  const labels = items
+    .filter(
+      (item) =>
+        item.count !== null &&
+        item.count !== undefined &&
+        (showZero || Number(item.count) > 0),
+    )
+    .map(
+      (item) =>
+        `${Number(item.count).toLocaleString()} ${pluralize(Number(item.count), item.singular, item.plural)}`,
+    );
+  return labels.length ? escapeHtml(labels.join(" · ")) : "—";
+}
+
 function renderAtlasGeneTable() {
   const host = document.getElementById("atlas-results");
   if (!host) return;
@@ -471,7 +563,9 @@ function renderAtlasGeneTable() {
           : naturalCompare(left.id, right.id);
       return state.atlas.direction === "asc" ? comparison : -comparison;
     });
-  const shown = genes.slice(0, state.atlas.page * 25);
+  const shown = state.atlas.showAll
+    ? genes
+    : genes.slice(0, state.atlas.page * PAGE_SIZE);
   host.innerHTML = `
     <section class="gene-index">
       <div class="section-heading">
@@ -506,7 +600,7 @@ function renderAtlasGeneTable() {
                 </tbody>
               </table>
             </div>
-            ${shown.length < genes.length ? `<button class="show-more" id="atlas-show-more">Show more</button>` : ""}`
+            ${resultControls("atlas", shown.length, genes.length, "gene")}`
           : `<div class="empty-state">No indexed gene matches this search.</div>`
       }
     </section>`;
@@ -526,10 +620,20 @@ function renderAtlasGeneTable() {
     state.atlas.page += 1;
     renderAtlasGeneTable();
   });
+  document.getElementById("atlas-show-all")?.addEventListener("click", () => {
+    state.atlas.showAll = true;
+    renderAtlasGeneTable();
+  });
 }
 
 function renderAtlas() {
-  state.atlas = { query: "", sort: "gene", direction: "asc", page: 1 };
+  state.atlas = {
+    query: "",
+    sort: "gene",
+    direction: "asc",
+    page: 1,
+    showAll: false,
+  };
   shell(
     `
       ${pageHeader(
@@ -556,6 +660,7 @@ function renderAtlas() {
   input.addEventListener("input", () => {
     state.atlas.query = input.value;
     state.atlas.page = 1;
+    state.atlas.showAll = false;
     renderAtlasGeneTable();
   });
   form.addEventListener("submit", (event) => {
@@ -573,60 +678,123 @@ function moduleTableDefinition(moduleKey) {
     sourceLink(record.details?.sourceUrl, "Source");
   return {
     genomics: {
-      headers: ["Human gene", "Approved name", "Location", "Evidence", "Verify"],
+      headers: [
+        moduleSortHeader("id", "Human gene"),
+        moduleSortHeader("name", "Approved name"),
+        "Location",
+        "Evidence layers",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("gene", record.id, record.id, "table-link", "genomics"),
         escapeHtml(record.name),
         formatValue(record.details?.location),
-        evidenceBadges(
-          record.evidenceLayers.filter((item) => item.key === "genomics"),
-        ),
+        evidenceBadges(record.evidenceLayers),
         sourceLinksForGene(record, "genomics"),
       ],
     },
     epigenomics: {
-      headers: ["CpG site", "Mapped gene", "Endpoint", "Verify"],
+      headers: [
+        moduleSortHeader("id", "CpG site"),
+        "Mapped genes",
+        "Endpoint",
+        "Aging evidence",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("cpg", record.id, record.id, "table-link"),
         (record.details?.geneSymbols ?? [])
           .map((symbol) => indexedEntityLink("gene", symbol, symbol))
           .join(", "),
         escapeHtml((record.details?.endpoints ?? []).join("; ")),
+        evidenceBadges(record.evidenceLayers),
         sourceCell(record),
       ],
     },
     transcriptomics: {
-      headers: ["Human gene", "Approved name", "Location", "Sources"],
+      headers: [
+        moduleSortHeader("id", "Human gene"),
+        moduleSortHeader("name", "Approved name"),
+        "Location",
+        "Evidence layers",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("gene", record.id, record.id, "table-link", "transcriptomics"),
         escapeHtml(record.name),
         formatValue(record.details?.location),
+        evidenceBadges(record.evidenceLayers),
         sourceLinksForGene(record, "transcriptomics"),
       ],
     },
     proteomics: {
-      headers: ["UniProt accession", "Protein name", "Encoding gene", "Verify"],
+      headers: [
+        moduleSortHeader("id", "UniProt accession"),
+        moduleSortHeader("name", "Protein name"),
+        "Encoding gene",
+        "Aging evidence",
+        "Pathways",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("protein", record.id, record.id, "table-link"),
         escapeHtml(record.name),
         indexedEntityLink("gene", record.details?.geneSymbol, record.details?.geneSymbol),
+        evidenceBadges(record.evidenceLayers),
+        compactCounts([
+          {
+            count: record.details?.pathwayCount,
+            singular: "pathway",
+          },
+        ], true),
         sourceCell(record),
       ],
     },
     metabolomics: {
-      headers: ["ChEBI ID", "Metabolite name", "Verify"],
+      headers: [
+        moduleSortHeader("id", "ChEBI ID"),
+        moduleSortHeader("name", "Metabolite name"),
+        "Aging evidence",
+        "Pathways",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("metabolite", record.id, record.id, "table-link"),
         escapeHtml(record.name),
+        evidenceBadges(record.evidenceLayers),
+        compactCounts([
+          {
+            count: record.details?.pathwayCount,
+            singular: "pathway",
+          },
+        ], true),
         sourceCell(record),
       ],
     },
     pathways: {
-      headers: ["Reactome ID", "Pathway name", "Directly mapped entity types", "Verify"],
+      headers: [
+        moduleSortHeader("id", "Reactome ID"),
+        moduleSortHeader("name", "Pathway name"),
+        "Related entities",
+        "Verify",
+      ],
       row: (record) => [
         entityLink("pathway", record.id, record.id, "table-link"),
         escapeHtml(record.name),
-        escapeHtml((record.details?.memberTypes ?? []).join(", ")),
+        compactCounts([
+          {
+            count: record.details?.geneCount,
+            singular: "gene",
+          },
+          {
+            count: record.details?.proteinCount,
+            singular: "protein",
+          },
+          {
+            count: record.details?.metaboliteCount,
+            singular: "metabolite",
+          },
+        ]),
         sourceCell(record),
       ],
     },
@@ -646,14 +814,47 @@ function renderModuleResults() {
       return state.module.direction === "asc" ? comparison : -comparison;
     },
   );
-  const shown = records.slice(0, state.module.page * 25);
+  const shown = state.module.showAll
+    ? records
+    : records.slice(0, state.module.page * PAGE_SIZE);
+  const resultLabels = {
+    genomics: ["gene", "genes"],
+    epigenomics: ["CpG site", "CpG sites"],
+    transcriptomics: ["gene", "genes"],
+    proteomics: ["protein", "proteins"],
+    metabolomics: ["metabolite", "metabolites"],
+    pathways: ["pathway", "pathways"],
+  }[state.module.key];
   host.innerHTML = shown.length
     ? `${tableHtml(definition.headers, shown.map(definition.row), { limit: shown.length })}
-       ${shown.length < records.length ? `<button class="show-more" id="module-show-more">Show more</button>` : ""}`
+       ${resultControls(
+         "module",
+         shown.length,
+         records.length,
+         resultLabels[0],
+         resultLabels[1],
+       )}`
     : `<div class="empty-state">No matching record was found.</div>`;
   bindRevealers();
+  host.querySelectorAll("[data-module-sort]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.moduleSort;
+      if (state.module.sort === key) {
+        state.module.direction =
+          state.module.direction === "asc" ? "desc" : "asc";
+      } else {
+        state.module.sort = key;
+        state.module.direction = "asc";
+      }
+      renderModuleResults();
+    });
+  });
   document.getElementById("module-show-more")?.addEventListener("click", () => {
     state.module.page += 1;
+    renderModuleResults();
+  });
+  document.getElementById("module-show-all")?.addEventListener("click", () => {
+    state.module.showAll = true;
     renderModuleResults();
   });
 }
@@ -664,7 +865,14 @@ function renderModule(key) {
     renderNotFound("module", key);
     return;
   }
-  state.module = { key, query: "", sort: "id", direction: "asc", page: 1 };
+  state.module = {
+    key,
+    query: "",
+    sort: "id",
+    direction: "asc",
+    page: 1,
+    showAll: false,
+  };
   shell(
     `
       ${pageHeader("Evidence", module.label, module.description)}
@@ -680,6 +888,7 @@ function renderModule(key) {
   document.getElementById("module-search-input").addEventListener("input", (event) => {
     state.module.query = event.target.value;
     state.module.page = 1;
+    state.module.showAll = false;
     renderModuleResults();
   });
   renderModuleResults();
@@ -692,6 +901,7 @@ function renderGene(record, focus = "") {
     ? [[
         escapeHtml((evidence.genAgeHuman.evidenceBasis ?? []).join(", ")),
         sourcedValue(formatValue(evidence.genAgeHuman.genAgeId), evidence.genAgeHuman.sourceUrl),
+        formatValue(evidence.genAgeHuman.uniprotEntry),
         sourceLink(evidence.genAgeHuman.sourceUrl, "GenAge"),
       ]]
     : [];
@@ -703,24 +913,50 @@ function renderGene(record, focus = "") {
       : "—",
     sourceLink(item.sourceUrl, `LongevityMap ${item.reportId}`),
   ]);
-  const epigenomics = [
-    ...(evidence.epigeneticAge ?? []),
-    ...(evidence.epigeneticMortality ?? []),
-  ].map((item) => [
+  const epigeneticAge = (evidence.epigeneticAge ?? []).map((item) => [
     entityLink("cpg", item.cpg, item.cpg, "table-link"),
     escapeHtml(item.endpoint),
-    item.beta !== undefined ? "Beta" : "Hazard ratio",
-    sourcedValue(
-      item.beta !== undefined
-        ? scientific(item.beta)
-        : scientific(item.hazardRatio),
-      item.sourceUrl,
-    ),
+    escapeHtml(item.model),
+    sourcedValue(scientific(item.beta), item.sourceUrl),
+    sourcedValue(scientific(item.standardError), item.sourceUrl),
     sourcedValue(scientific(item.pValue), item.sourceUrl),
     sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
     sourceLink(item.publicationUrl, "Publication"),
   ]);
+  const epigeneticMortality = (evidence.epigeneticMortality ?? []).map((item) => {
+    const sensitivity = item.sensitivityAnalysis ?? {};
+    return [
+      entityLink("cpg", item.cpg, item.cpg, "table-link"),
+      escapeHtml(item.endpoint),
+      escapeHtml(item.model),
+      sourcedValue(scientific(item.hazardRatio), item.sourceUrl),
+      sourcedValue(
+        confidenceInterval(item.hazardRatioCiLow, item.hazardRatioCiHigh),
+        item.sourceUrl,
+      ),
+      sourcedValue(scientific(item.logHazardRatio), item.sourceUrl),
+      sourcedValue(scientific(item.standardError), item.sourceUrl),
+      sourcedValue(scientific(item.pValue), item.sourceUrl),
+      sourcedValue(scientific(sensitivity.hazardRatio), item.sourceUrl),
+      sourcedValue(
+        confidenceInterval(
+          sensitivity.hazardRatioCiLow,
+          sensitivity.hazardRatioCiHigh,
+        ),
+        item.sourceUrl,
+      ),
+      sourcedValue(scientific(sensitivity.logHazardRatio), item.sourceUrl),
+      sourcedValue(scientific(sensitivity.standardError), item.sourceUrl),
+      sourcedValue(scientific(sensitivity.zStatistic), item.sourceUrl),
+      sourcedValue(scientific(sensitivity.pValue), item.sourceUrl),
+      sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
+      sourceLink(item.publicationUrl, "Publication"),
+    ];
+  });
   const transcriptomics = (evidence.transcriptomic ?? []).map((item) => [
+    escapeHtml(item.endpoint),
+    escapeHtml(item.cohort),
+    escapeHtml(item.model),
     sourcedValue(scientific(item.slope), item.sourceUrl),
     sourcedValue(scientific(item.standardError), item.sourceUrl),
     sourcedValue(scientific(item.pearsonCorrelation), item.sourceUrl),
@@ -733,9 +969,15 @@ function renderGene(record, focus = "") {
   const organAge = (evidence.organAge ?? []).map((item) => [
     escapeHtml(item.organ),
     escapeHtml(item.targetName),
+    escapeHtml(item.targetFullName),
+    escapeHtml(item.seqId),
     sourcedValue(scientific(item.meanNonzeroCoefficient), item.sourceUrl),
     escapeHtml(item.coefficientDirection),
-    sourcedValue(formatValue(item.selectedModels), item.sourceUrl),
+    sourcedValue(
+      `${formatValue(item.selectedModels)} of ${formatValue(item.modelCount)}`,
+      item.sourceUrl,
+    ),
+    escapeHtml(item.modelFamily),
     sourceLink(item.sourceUrl, "Published models"),
     sourceLink(item.publicationUrl, "Publication"),
   ]);
@@ -750,15 +992,9 @@ function renderGene(record, focus = "") {
     entityLink("pathway", item.id, item.id, "table-link"),
     escapeHtml(item.name),
     escapeHtml(item.physicalEntity ?? ""),
+    formatValue(item.evidenceCode),
     reactomeEntityLink(item),
     sourceLink(item.pathwayUrl, "Open pathway"),
-  ]);
-  const cpgRows = (connections.cpgs ?? []).map((id) => [
-    entityLink("cpg", id, id, "table-link"),
-    sourceLink(
-      "https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13073-023-01161-y/MediaObjects/13073_2023_1161_MOESM4_ESM.xlsx",
-      "cAge/bAge source table",
-    ),
   ]);
   const summarySource = record.summarySource ?? {};
   const annotation = record.annotation ?? {};
@@ -776,6 +1012,120 @@ function renderGene(record, focus = "") {
     ],
     ["Human locus", sourcedValue(formatValue(annotation.chromosomeLocation), annotation.hgncUrl)],
   ];
+  const identifierContent = tableHtml(["Identifier type", "Value"], idRows);
+  const agingGroups = [
+    detailGroup(
+      "Genomics: GenAge",
+      tableHtml(["Evidence basis", "GenAge ID", "UniProt entry", "Verify"], genAge),
+      "Expert-curated human aging-gene record.",
+      "genomics",
+    ),
+    detailGroup(
+      "Genomics: LongevityMap",
+      tableHtml(["Population", "Reported variant", "Publication", "Verify"], longevity),
+      "Significant human longevity-association records retained from the source.",
+      "longevity",
+    ),
+    detailGroup(
+      "Epigenomics: cAge",
+      tableHtml(
+        ["CpG site", "Endpoint", "Model", "Beta", "Standard error", "P value", "Source data", "Study"],
+        epigeneticAge,
+      ),
+      "CpG associations with chronological age.",
+      "epigenomics",
+    ),
+    detailGroup(
+      "Epigenomics: bAge",
+      tableHtml(
+        [
+          "CpG site",
+          "Endpoint",
+          "Model",
+          "Hazard ratio",
+          "95% CI",
+          "Log hazard ratio",
+          "Standard error",
+          "P value",
+          "Sensitivity HR",
+          "Sensitivity 95% CI",
+          "Sensitivity log HR",
+          "Sensitivity SE",
+          "Sensitivity z",
+          "Sensitivity P",
+          "Source data",
+          "Study",
+        ],
+        epigeneticMortality,
+      ),
+      "CpG associations with all-cause mortality, including the retained sensitivity analysis.",
+      "epigenomics-mortality",
+    ),
+    detailGroup(
+      "Transcriptomics: tAge",
+      tableHtml(
+        [
+          "Endpoint",
+          "Cohort",
+          "Model",
+          "Slope",
+          "Standard error",
+          "Pearson correlation",
+          "P value",
+          "Adjusted P",
+          "Direction",
+          "Source data",
+          "Study",
+        ],
+        transcriptomics,
+      ),
+      "Human multi-tissue gene-expression association with chronological age.",
+      "transcriptomics",
+    ),
+    detailGroup(
+      "Proteomics: OrganAge",
+      tableHtml(
+        [
+          "Organ",
+          "Target",
+          "Target name",
+          "Assay ID",
+          "Mean nonzero coefficient",
+          "Direction",
+          "Selected models",
+          "Model family",
+          "Published models",
+          "Publication",
+        ],
+        organAge,
+      ),
+      "Human plasma-protein features retained by published organ-specific age models.",
+      "proteomics",
+    ),
+  ];
+  const agingRecordCount =
+    genAge.length +
+    longevity.length +
+    epigeneticAge.length +
+    epigeneticMortality.length +
+    transcriptomics.length +
+    organAge.length;
+  const connectionGroups = [
+    detailGroup(
+      "Proteins",
+      tableHtml(["UniProt accession", "Verify"], proteinRows),
+      "UniProtKB proteins encoded by this human gene.",
+    ),
+    detailGroup(
+      "Pathways",
+      tableHtml(
+        ["Reactome ID", "Pathway", "Mapped entity", "Evidence code", "Mapped entity page", "Pathway page"],
+        pathwayRows,
+      ),
+      "Direct human Reactome physical-entity mappings.",
+    ),
+  ];
+  const connectionCount = proteinRows.length + pathwayRows.length;
   const activeModule =
     focus && moduleDefinition(focus) ? focus : ENTITY_MODULES.gene;
   shell(
@@ -786,15 +1136,9 @@ function renderGene(record, focus = "") {
         ${sourceTextBlock(record.summary, summarySource.url, summarySource.label)}
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("Identifiers", ["Identifier type", "Value"], idRows)}
-        ${tableDisclosure("Genomics: GenAge", ["Evidence basis", "GenAge ID", "Verify"], genAge, { id: "genomics" })}
-        ${tableDisclosure("Genomics: significant LongevityMap associations", ["Population", "Variant", "Publication", "Verify"], longevity, { id: "longevity" })}
-        ${tableDisclosure("Epigenomics", ["CpG site", "Endpoint", "Effect measure", "Estimate", "P value", "Source table", "Publication"], epigenomics, { id: "epigenomics" })}
-        ${tableDisclosure("Transcriptomics: human multi-tissue chronological-age model", ["Slope", "Standard error", "Pearson correlation", "P value", "Adjusted P", "Direction", "Source data", "Study"], transcriptomics, { id: "transcriptomics" })}
-        ${tableDisclosure("Proteomics: OrganAge", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAge, { id: "proteomics" })}
-        ${tableDisclosure("Encoded proteins", ["UniProt accession", "Verify"], proteinRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity", "Mapped entity page", "Pathway page"], pathwayRows)}
-        ${tableDisclosure("Associated CpG sites", ["CpG site", "Verify"], cpgRows)}
+        ${detailDisclosure("Identifiers and properties", identifierContent, { count: idRows.length, countNoun: "field" })}
+        ${groupedDisclosure("Aging evidence", agingGroups, { count: agingRecordCount, countNoun: "source record", id: "aging-evidence" })}
+        ${groupedDisclosure("Related entities", connectionGroups, { count: connectionCount, countNoun: "link" })}
       </section>
     `,
     "gene",
@@ -802,7 +1146,7 @@ function renderGene(record, focus = "") {
   );
   if (focus) {
     requestAnimationFrame(() => {
-      document.getElementById(focus)?.scrollIntoView({ block: "start" });
+      document.getElementById("aging-evidence")?.scrollIntoView({ block: "start" });
     });
   }
 }
@@ -826,20 +1170,95 @@ function renderCpg(record) {
     escapeHtml(item.mapping),
     sourceLink(item.sourceUrl, "Source"),
   ]);
-  const evidenceRows = (record.agingEvidence ?? []).map((item) => [
-    escapeHtml(item.source),
-    escapeHtml(item.endpoint),
-    escapeHtml(item.model),
-    escapeHtml(item.effectType),
-    sourcedValue(scientific(item.effect), item.sourceUrl),
-    sourcedValue(scientific(item.pValue), item.sourceUrl),
-    sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
-    sourceLink(item.publicationUrl, "Publication"),
-  ]);
+  const ageRows = (record.agingEvidence ?? [])
+    .filter((item) => item.source === "cAge")
+    .map((item) => [
+      escapeHtml(item.endpoint),
+      escapeHtml(item.model),
+      sourcedValue(scientific(item.effect), item.sourceUrl),
+      sourcedValue(scientific(item.standardError), item.sourceUrl),
+      sourcedValue(scientific(item.pValue), item.sourceUrl),
+      sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
+      sourceLink(item.publicationUrl, "Publication"),
+    ]);
+  const mortalityRows = (record.agingEvidence ?? [])
+    .filter((item) => item.source === "bAge")
+    .map((item) => {
+      const sensitivity = item.sensitivityAnalysis ?? {};
+      return [
+        escapeHtml(item.endpoint),
+        escapeHtml(item.model),
+        sourcedValue(scientific(item.effect), item.sourceUrl),
+        sourcedValue(
+          confidenceInterval(item.hazardRatioCiLow, item.hazardRatioCiHigh),
+          item.sourceUrl,
+        ),
+        sourcedValue(scientific(item.standardError), item.sourceUrl),
+        sourcedValue(scientific(item.pValue), item.sourceUrl),
+        sourcedValue(scientific(sensitivity.hazardRatio), item.sourceUrl),
+        sourcedValue(
+          confidenceInterval(
+            sensitivity.hazardRatioCiLow,
+            sensitivity.hazardRatioCiHigh,
+          ),
+          item.sourceUrl,
+        ),
+        sourcedValue(scientific(sensitivity.logHazardRatio), item.sourceUrl),
+        sourcedValue(scientific(sensitivity.standardError), item.sourceUrl),
+        sourcedValue(scientific(sensitivity.zStatistic), item.sourceUrl),
+        sourcedValue(scientific(sensitivity.pValue), item.sourceUrl),
+        sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
+        sourceLink(item.publicationUrl, "Publication"),
+      ];
+    });
   const locationRows = [
+    ["CpG identifier", sourcedValue(escapeHtml(record.id), record.url)],
     ["Genome build", formatValue(record.genomeBuild)],
     ["Chromosome", formatValue(record.chromosome)],
     ["Position", formatValue(record.position)],
+  ];
+  const agingGroups = [
+    detailGroup(
+      "Epigenomics: cAge",
+      tableHtml(
+        ["Endpoint", "Model", "Beta", "Standard error", "P value", "Source data", "Study"],
+        ageRows,
+      ),
+      "Association with chronological age.",
+      "epigenomics",
+    ),
+    detailGroup(
+      "Epigenomics: bAge",
+      tableHtml(
+        [
+          "Endpoint",
+          "Model",
+          "Hazard ratio",
+          "95% CI",
+          "Standard error",
+          "P value",
+          "Sensitivity HR",
+          "Sensitivity 95% CI",
+          "Sensitivity log HR",
+          "Sensitivity SE",
+          "Sensitivity z",
+          "Sensitivity P",
+          "Source data",
+          "Study",
+        ],
+        mortalityRows,
+      ),
+      "Association with all-cause mortality, including the retained sensitivity analysis.",
+      "epigenomics-mortality",
+    ),
+  ];
+  const agingRecordCount = ageRows.length + mortalityRows.length;
+  const connectionGroups = [
+    detailGroup(
+      "Genes",
+      tableHtml(["Gene", "Source relationship", "Verify"], mappingRows),
+      "Gene annotations reported by the cAge or bAge source table; they do not establish regulation or causality.",
+    ),
   ];
   shell(
     `
@@ -849,9 +1268,9 @@ function renderCpg(record) {
         ${sourceDescriptions}
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("Genomic position", ["Field", "Value"], locationRows)}
-        ${tableDisclosure("Source gene annotations", ["Gene", "Mapping", "Verify"], mappingRows)}
-        ${tableDisclosure("Age and mortality associations", ["Source", "Endpoint", "Model", "Effect type", "Effect", "P value", "Source table", "Publication"], evidenceRows)}
+        ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], locationRows), { count: locationRows.length, countNoun: "field" })}
+        ${groupedDisclosure("Aging evidence", agingGroups, { count: agingRecordCount, countNoun: "source record", id: "aging-evidence" })}
+        ${groupedDisclosure("Related entities", connectionGroups, { count: mappingRows.length, countNoun: "link" })}
       </section>
     `,
     "cpg",
@@ -866,9 +1285,15 @@ function renderProtein(record) {
   const organAgeRows = (record.organAgeEvidence ?? []).map((item) => [
     escapeHtml(item.organ),
     escapeHtml(item.targetName),
+    escapeHtml(item.targetFullName),
+    escapeHtml(item.seqId),
     sourcedValue(scientific(item.meanNonzeroCoefficient), item.sourceUrl),
     escapeHtml(item.coefficientDirection),
-    sourcedValue(formatValue(item.selectedModels), item.sourceUrl),
+    sourcedValue(
+      `${formatValue(item.selectedModels)} of ${formatValue(item.modelCount)}`,
+      item.sourceUrl,
+    ),
+    escapeHtml(item.modelFamily),
     sourceLink(item.sourceUrl, "Published models"),
     sourceLink(item.publicationUrl, "Publication"),
   ]);
@@ -884,20 +1309,61 @@ function renderProtein(record) {
         sourceLink(record.url, "UniProtKB"),
       ]]
     : [];
+  const propertyRows = [
+    ["UniProt accession", sourcedValue(escapeHtml(record.id), record.url)],
+    ["UniProt entry name", sourcedValue(formatValue(record.entryName), record.url)],
+  ];
+  const agingGroups = [
+    detailGroup(
+      "Proteomics: OrganAge",
+      tableHtml(
+        [
+          "Organ",
+          "Target",
+          "Target name",
+          "Assay ID",
+          "Mean nonzero coefficient",
+          "Direction",
+          "Selected models",
+          "Model family",
+          "Published models",
+          "Publication",
+        ],
+        organAgeRows,
+      ),
+      "Human plasma-protein features retained by published organ-specific age models.",
+      "proteomics",
+    ),
+  ];
+  const connectionGroups = [
+    detailGroup(
+      "Gene",
+      tableHtml(["Encoding gene", "Verify"], geneRows),
+      "Approved human gene associated with this UniProtKB record.",
+    ),
+    detailGroup(
+      "Pathways",
+      tableHtml(
+        ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"],
+        pathwayRows,
+      ),
+      "Direct human Reactome physical-entity mappings.",
+    ),
+  ];
   shell(
     `
       ${identityHeader("Proteomics", record.id, record.name, record.url, "UniProt accession")}
       <section class="gene-function">
-        <div class="eyebrow">Protein function</div>
+        <div class="eyebrow">${record.function ? "Protein function" : "Source description"}</div>
         ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
         <div class="external-links">
           ${functionSources.join(" ")}
         </div>
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("Encoding gene", ["Gene", "Verify"], geneRows)}
-        ${tableDisclosure("OrganAge evidence", ["Organ", "Target", "Mean nonzero coefficient", "Direction", "Selected models", "Published models", "Publication"], organAgeRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"], pathwayRows)}
+        ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], propertyRows), { count: propertyRows.length, countNoun: "field" })}
+        ${groupedDisclosure("Aging evidence", agingGroups, { count: organAgeRows.length, countNoun: "source record", id: "aging-evidence" })}
+        ${groupedDisclosure("Related entities", connectionGroups, { count: geneRows.length + pathwayRows.length, countNoun: "link" })}
       </section>
     `,
     "protein",
@@ -907,10 +1373,14 @@ function renderProtein(record) {
 
 function renderMetabolite(record) {
   const identityRows = [
+    ["ChEBI ID", sourcedValue(escapeHtml(record.id), record.url)],
     ...(record.formula ? [["Formula", sourcedValue(escapeHtml(record.formula), record.url)]] : []),
     ...(record.averageMass ? [["Average mass", sourcedValue(`${escapeHtml(record.averageMass)} Da`, record.url)]] : []),
     ...(record.monoisotopicMass ? [["Monoisotopic mass", sourcedValue(`${escapeHtml(record.monoisotopicMass)} Da`, record.url)]] : []),
     ...(record.charge ? [["Charge", sourcedValue(escapeHtml(record.charge), record.url)]] : []),
+    ...((record.synonyms ?? []).length
+      ? [["Source synonyms", sourcedValue(escapeHtml([...new Set(record.synonyms)].join("; ")), record.url)]]
+      : []),
   ];
   const evidenceRows = (record.agingEvidence ?? []).map((item) => [
     formatValue(item.method),
@@ -918,6 +1388,7 @@ function renderMetabolite(record) {
     formatValue(item.uncertainty),
     formatValue(item.unit),
     formatValue(item.ageGroup),
+    formatValue(item.gender),
     formatValue(item.sample),
     sourceLink(item.sourceUrl, `${item.sourceSheet} source table`),
     item.pmid
@@ -930,6 +1401,37 @@ function renderMetabolite(record) {
     reactomeEntityLink(item),
     sourceLink(item.pathwayUrl, "Open pathway"),
   ]);
+  const agingGroups = [
+    detailGroup(
+      "Metabolomics: MetaboAge DB",
+      tableHtml(
+        [
+          "Method",
+          "Reported value",
+          "Uncertainty",
+          "Unit",
+          "Age group",
+          "Population or sex",
+          "Sample",
+          "Source data",
+          "Publication",
+        ],
+        evidenceRows,
+      ),
+      "Age-associated metabolite measurements reported by the source database.",
+      "metabolomics",
+    ),
+  ];
+  const connectionGroups = [
+    detailGroup(
+      "Pathways",
+      tableHtml(
+        ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"],
+        pathwayRows,
+      ),
+      "Direct human Reactome physical-entity mappings.",
+    ),
+  ];
   shell(
     `
       ${identityHeader("Metabolomics", record.id, record.name, record.url, "ChEBI ID")}
@@ -938,9 +1440,9 @@ function renderMetabolite(record) {
         ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("ChEBI properties", ["Property", "Source value"], identityRows)}
-        ${tableDisclosure("MetaboAge evidence", ["Method", "Reported value", "Uncertainty", "Unit", "Age group", "Sample", "Source table", "Publication"], evidenceRows)}
-        ${tableDisclosure("Direct Reactome pathways", ["Reactome ID", "Pathway", "Mapped entity page", "Pathway page"], pathwayRows)}
+        ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], identityRows), { count: identityRows.length, countNoun: "field" })}
+        ${groupedDisclosure("Aging evidence", agingGroups, { count: evidenceRows.length, countNoun: "source record", id: "aging-evidence" })}
+        ${groupedDisclosure("Related entities", connectionGroups, { count: pathwayRows.length, countNoun: "link" })}
       </section>
     `,
     "metabolite",
@@ -953,6 +1455,7 @@ function renderPathway(record) {
     entityLink("gene", item.symbol, item.symbol, "table-link"),
     escapeHtml(item.name),
     escapeHtml(item.physicalEntity),
+    formatValue(item.evidenceCode),
     evidenceBadges(item.evidenceLayers, true),
     reactomeEntityLink(item),
   ]);
@@ -966,6 +1469,37 @@ function renderPathway(record) {
     escapeHtml(item.name),
     reactomeEntityLink(item),
   ]);
+  const propertyRows = [
+    ["Reactome stable ID", sourcedValue(escapeHtml(record.id), record.recordUrl)],
+    ["Species", sourcedValue(formatValue(record.species), record.recordUrl)],
+    ["Source database", sourceLink(record.recordUrl, record.source)],
+  ];
+  const connectionGroups = [
+    detailGroup(
+      "Genes",
+      tableHtml(
+        ["Gene", "Approved name", "Mapped entity", "Evidence code", "Aging evidence", "Open in Reactome"],
+        geneRows,
+      ),
+      "Human genes directly listed in the retained Reactome physical-entity mapping file.",
+    ),
+    detailGroup(
+      "Proteins",
+      tableHtml(
+        ["UniProt accession", "Mapped entity", "Open in Reactome"],
+        proteinRows,
+      ),
+      "Indexed proteins directly listed in the retained Reactome physical-entity mapping file.",
+    ),
+    detailGroup(
+      "Metabolites",
+      tableHtml(
+        ["ChEBI ID", "Mapped entity", "Open in Reactome"],
+        metaboliteRows,
+      ),
+      "Indexed metabolites directly listed in the retained Reactome physical-entity mapping file.",
+    ),
+  ];
   shell(
     `
       ${identityHeader("Pathways", record.id, record.name, record.url, "Reactome ID")}
@@ -974,9 +1508,8 @@ function renderPathway(record) {
         ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
       </section>
       <section class="detail-stack">
-        ${tableDisclosure("Directly mapped genes", ["Gene", "Approved name", "Mapped entity", "Aging evidence", "Open in Reactome"], geneRows)}
-        ${tableDisclosure("Directly mapped proteins", ["UniProt accession", "Mapped entity", "Open in Reactome"], proteinRows)}
-        ${tableDisclosure("Directly mapped metabolites", ["ChEBI ID", "Mapped entity", "Open in Reactome"], metaboliteRows)}
+        ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], propertyRows), { count: propertyRows.length, countNoun: "field" })}
+        ${groupedDisclosure("Related entities", connectionGroups, { count: geneRows.length + proteinRows.length + metaboliteRows.length, countNoun: "link" })}
       </section>
     `,
     "pathway",
@@ -988,7 +1521,7 @@ function connectionsMap() {
   return `
     <section class="connection-panel atlas-connection">
       <div class="section-heading connection-heading">
-        <div><div class="eyebrow">Atlas structure</div><h2>Connected evidence</h2></div>
+        <div><div class="eyebrow">Atlas structure</div><h2>Evidence and biological context</h2></div>
         <p>Select an area to inspect its source records.</p>
       </div>
       <div class="connection-map" aria-label="Connected human evidence map">
@@ -1079,6 +1612,10 @@ function renderMethods() {
       <section class="prose-section">
         <h2>Published areas</h2>
         ${tableHtml(["Area", "Retained source", "Use"], rows, { limit: 20 })}
+      </section>
+      <section class="prose-section">
+        <h2>Record organization</h2>
+        <p><strong>Aging evidence</strong> contains retained source records that directly report an aging, longevity, mortality, or age-model result for the displayed entity. <strong>Related entities</strong> contains direct source mappings used to navigate between an entity and a gene or pathway. A related-entity link is biological context and is not treated as an aging association or a causal relationship.</p>
       </section>
       <section class="prose-section">
         <h2>Direct pathway mappings</h2>

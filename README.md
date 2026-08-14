@@ -1,6 +1,6 @@
 <!-- Repository release refreshed 2026-08-13. -->
 
-# Human Aging Atlas V3
+# Human Aging Atlas (V3)
 
 Version 3 is a source-traceable static preview of the Human Aging Atlas. It is
 kept separate from earlier project deliverables.
@@ -26,10 +26,12 @@ verification links.
 Gene descriptions come from NCBI Gene and fall back to the exact HGNC approved
 name when NCBI does not provide a summary. CpG descriptions are the exact
 titles of the applicable source workbook tables. Protein descriptions come
-from UniProtKB Function annotations; proteins without that annotation are not
-published. Metabolite descriptions come from ChEBI; metabolites without a
-ChEBI definition are not published. Pathway descriptions come from Reactome
-ContentService summations or the exact Reactome pathway name.
+from UniProtKB Function annotations. When UniProtKB does not provide a
+Function annotation, the exact recommended protein name is used and identified
+as such; no explanatory text is generated. Metabolite descriptions come from
+ChEBI; metabolites without a ChEBI definition are not published. Pathway
+descriptions come from Reactome ContentService summations or the exact
+Reactome pathway name.
 
 ## Rebuild and validate
 
@@ -52,8 +54,9 @@ The build writes:
 
 Validation replays retained GenAge, LongevityMap, cAge/bAge, tAge, OrganAge,
 and MetaboAge values against their local source rows. It also checks UniProtKB
-functions, ChEBI definitions, Reactome descriptions, and direct Reactome
-mapping rows. A source-row mismatch stops the build.
+functions or recommended-name fallbacks, ChEBI definitions, Reactome
+descriptions, and direct Reactome mapping rows. A source-row mismatch stops the
+build.
 
 ## Website
 
@@ -61,7 +64,7 @@ The GitHub Pages deployment serves the static files in this repository. The
 website does not require a database or call external APIs at runtime.
 
 **Live V3 website:**  
-https://rey-zafarnejad.github.io/Human-Aging-Atlas-V3/
+https://moqri-lab.org/Human-Aging-Atlas/
 
 ## Run locally
 

@@ -286,72 +286,72 @@
     "protein": {
       "description": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "descriptionSource": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "entityType": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "entryName": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "function": {
-        "fraction": 1.0,
+        "fraction": 0.982,
         "present": 109,
-        "total": 109
+        "total": 111
       },
       "functionPubmedIds": {
-        "fraction": 0.7615,
+        "fraction": 0.7477,
         "present": 83,
-        "total": 109
+        "total": 111
       },
       "geneSymbol": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "id": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "name": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "organAgeEvidence": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "pathways": {
-        "fraction": 0.8624,
+        "fraction": 0.8468,
         "present": 94,
-        "total": 109
+        "total": 111
       },
       "provenance": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       },
       "url": {
         "fraction": 1.0,
-        "present": 109,
-        "total": 109
+        "present": 111,
+        "total": 111
       }
     }
   },
-  "generatedAt": "2026-08-13T16:04:12+00:00",
+  "generatedAt": "2026-08-14T18:12:42+00:00",
   "sourceDescriptionCoverage": {
     "cpg": {
       "total": 1697,
@@ -370,8 +370,8 @@
       "withDescription": 1467
     },
     "protein": {
-      "total": 109,
-      "withDescription": 109
+      "total": 111,
+      "withDescription": 111
     }
   }
 }

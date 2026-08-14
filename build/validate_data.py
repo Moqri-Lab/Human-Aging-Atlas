@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import hashlib
 import html
 import json
 import math
@@ -43,7 +44,13 @@ def fail(message: str) -> None:
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    def reject_constant(value: str) -> None:
+        fail(f"{path}: non-finite JSON number {value}")
+
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        parse_constant=reject_constant,
+    )
 
 
 def require_fields(record: dict[str, Any], fields: tuple[str, ...], context: str) -> None:
@@ -60,6 +67,26 @@ def require_url(url: Any, context: str) -> None:
     parsed = urlparse(str(url or ""))
     if parsed.scheme != "https" or not parsed.netloc:
         fail(f"{context}: invalid source URL {url!r}")
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def checksum_source_path(path: str) -> Path:
+    prefixes = {
+        "legacy_atlas/": PUBLIC_ATLAS,
+        "atlas_dataset_downloads/files/": DOWNLOADS,
+        "human-aging-atlas-v3-internal/": PROJECT_DIR,
+    }
+    for prefix, root in prefixes.items():
+        if path.startswith(prefix):
+            return root / path.removeprefix(prefix)
+    fail(f"unrecognized manifest source path: {path}")
 
 
 def require_reactome_pathway_url(
@@ -101,6 +128,33 @@ def walk(value: Any):
     elif isinstance(value, list):
         for child in value:
             yield from walk(child)
+
+
+def scalar_values(value: Any):
+    if isinstance(value, dict):
+        for child in value.values():
+            yield from scalar_values(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from scalar_values(child)
+    else:
+        yield value
+
+
+def validate_json_release() -> int:
+    paths = sorted(PROJECT_DIR.rglob("*.json"))
+    for path in paths:
+        payload = load_json(path)
+        for value in scalar_values(payload):
+            if isinstance(value, float) and not math.isfinite(value):
+                fail(f"{path}: non-finite JSON number")
+            if (
+                path.is_relative_to(DATA_DIR)
+                and isinstance(value, str)
+                and (value.startswith("/Users/") or "file://" in value)
+            ):
+                fail(f"{path}: local filesystem path published")
+    return len(paths)
 
 
 def source_scalar(value: Any) -> Any:
@@ -201,6 +255,12 @@ def uniprot_function(value: Any) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def uniprot_recommended_name(value: Any) -> str:
+    text = normalized_text(value)
+    match = re.match(r"^(.+?)(?=\s+\(|$)", text)
+    return (match.group(1) if match else text).strip()
+
+
 def validate_source_replay(
     entities: dict[str, dict[str, dict[str, Any]]],
 ) -> None:
@@ -222,7 +282,7 @@ def validate_source_replay(
             sheet_name=sheet,
             header=2,
         )
-        for sheet in ("S1", "S3")
+        for sheet in ("S1", "S3", "S4")
     }
     epigenetic_titles = {
         sheet: plain_text(
@@ -302,6 +362,22 @@ def validate_source_replay(
                 row.get("GenAge ID"),
                 f"{symbol} GenAge ID",
             )
+            for field, source_field in (
+                ("entrezGeneId", "entrez gene id"),
+                ("uniprotEntry", "uniprot"),
+            ):
+                require_source_value(
+                    genage_record.get(field),
+                    row.get(source_field),
+                    f"{symbol} GenAge {field}",
+                )
+            expected_basis = [
+                item.strip()
+                for item in normalized_text(row.get("why")).split(",")
+                if item.strip()
+            ]
+            if genage_record.get("evidenceBasis") != expected_basis:
+                fail(f"{symbol}: GenAge evidence basis differs from source")
 
         for record in evidence.get("longevityMap", []):
             row = source_row(
@@ -312,8 +388,10 @@ def validate_source_replay(
             )
             for field, source_field in (
                 ("reportId", "id"),
+                ("association", "Association"),
                 ("population", "Population"),
                 ("variants", "Variant(s)"),
+                ("sourceSymbol", "Gene(s)"),
                 ("pubmedId", "PubMed"),
             ):
                 require_source_value(
@@ -335,21 +413,73 @@ def validate_source_replay(
                     row.get("CpG"),
                     f"{symbol} {key} CpG",
                 )
-                effect_field = (
-                    ("beta", "Beta")
-                    if key == "epigeneticAge"
-                    else ("hazardRatio", "HR")
+                for field, source_field in (
+                    ("cpgChromosome", "Chrom"),
+                    ("cpgPosition", "Position"),
+                    ("standardError", "SE"),
+                    ("pValue", "p"),
+                ):
+                    require_source_value(
+                        record.get(field),
+                        row.get(source_field),
+                        f"{symbol} {key} {field}",
+                    )
+                source_symbols = set(
+                    re.findall(r"[A-Za-z0-9-]+", normalized_text(row.get("Gene")))
                 )
-                require_source_value(
-                    record.get(effect_field[0]),
-                    row.get(effect_field[1]),
-                    f"{symbol} {key} effect",
-                )
-                require_source_value(
-                    record.get("pValue"),
-                    row.get("p"),
-                    f"{symbol} {key} P value",
-                )
+                mapped_symbols = {
+                    item.get("sourceSymbol")
+                    for item in record.get("geneAnnotations", [])
+                }
+                if not mapped_symbols.issubset(source_symbols):
+                    fail(f"{symbol} {key}: gene annotation differs from source")
+                if key == "epigeneticAge":
+                    require_source_value(
+                        record.get("beta"),
+                        row.get("Beta"),
+                        f"{symbol} {key} beta",
+                    )
+                else:
+                    for field, source_field in (
+                        ("logHazardRatio", "logHR"),
+                        ("zStatistic", "Z"),
+                        ("hazardRatio", "HR"),
+                        ("hazardRatioCiLow", "HR_CI95_Low"),
+                        ("hazardRatioCiHigh", "HR_CI95_High"),
+                    ):
+                        require_source_value(
+                            record.get(field),
+                            row.get(source_field),
+                            f"{symbol} {key} {field}",
+                        )
+                    sensitivity = record.get("sensitivityAnalysis")
+                    if not sensitivity:
+                        fail(f"{symbol} {key}: missing sensitivity analysis")
+                    sensitivity_row = source_row(
+                        epigenetic["S4"],
+                        sensitivity["sourceRow"],
+                        4,
+                        f"{symbol} {key} sensitivity",
+                    )
+                    require_source_value(
+                        record.get("cpg"),
+                        sensitivity_row.get("CpG"),
+                        f"{symbol} {key} sensitivity CpG",
+                    )
+                    for field, source_field in (
+                        ("logHazardRatio", "logHR"),
+                        ("standardError", "SE"),
+                        ("zStatistic", "Z"),
+                        ("hazardRatio", "HR"),
+                        ("hazardRatioCiLow", "HR_CI95_Low"),
+                        ("hazardRatioCiHigh", "HR_CI95_High"),
+                        ("pValue", "p"),
+                    ):
+                        require_source_value(
+                            sensitivity.get(field),
+                            sensitivity_row.get(source_field),
+                            f"{symbol} {key} sensitivity {field}",
+                        )
 
         for record in evidence.get("transcriptomic", []):
             row = source_row(
@@ -382,9 +512,16 @@ def validate_source_replay(
             for field, source_field in (
                 ("organ", "organ"),
                 ("seqId", "seq_id"),
+                ("targetName", "target_name"),
+                ("targetFullName", "target_full_name"),
                 ("sourceSymbol", "gene_symbol"),
+                ("entrezGeneId", "entrez_gene_id"),
+                ("hgncId", "hgnc_id"),
                 ("selectedModels", "selected_models"),
+                ("modelCount", "model_count"),
                 ("meanNonzeroCoefficient", "mean_nonzero_coefficient"),
+                ("coefficientDirection", "coefficient_direction"),
+                ("modelFamily", "model_family"),
                 ("sourceCommit", "source_commit"),
             ):
                 require_source_value(
@@ -404,11 +541,58 @@ def validate_source_replay(
             source.get("Entry Name"),
             f"{protein_id} UniProtKB entry name",
         )
+        source_function = uniprot_function(source.get("Function [CC]"))
+        source_name = uniprot_recommended_name(source.get("Protein names"))
         require_source_value(
-            protein.get("function"),
-            uniprot_function(source.get("Function [CC]")),
-            f"{protein_id} UniProtKB function",
+            protein.get("name"),
+            source_name,
+            f"{protein_id} UniProtKB recommended name",
         )
+        if protein.get("descriptionSource") == "UniProtKB Function annotation":
+            if not source_function:
+                fail(f"{protein_id}: function description has no source function")
+            require_source_value(
+                protein.get("function"),
+                source_function,
+                f"{protein_id} UniProtKB function",
+            )
+        elif protein.get("descriptionSource") == "UniProtKB recommended protein name":
+            if source_function:
+                fail(f"{protein_id}: recommended-name fallback hides a source function")
+            require_source_value(
+                protein.get("description"),
+                source_name,
+                f"{protein_id} UniProtKB description fallback",
+            )
+        else:
+            fail(f"{protein_id}: unsupported UniProtKB description source")
+        for record in protein.get("organAgeEvidence", []):
+            row = source_row(
+                organage,
+                record["sourceRow"],
+                2,
+                f"{protein_id} OrganAge",
+            )
+            for field, source_field in (
+                ("organ", "organ"),
+                ("seqId", "seq_id"),
+                ("targetName", "target_name"),
+                ("targetFullName", "target_full_name"),
+                ("sourceSymbol", "gene_symbol"),
+                ("entrezGeneId", "entrez_gene_id"),
+                ("hgncId", "hgnc_id"),
+                ("selectedModels", "selected_models"),
+                ("modelCount", "model_count"),
+                ("meanNonzeroCoefficient", "mean_nonzero_coefficient"),
+                ("coefficientDirection", "coefficient_direction"),
+                ("modelFamily", "model_family"),
+                ("sourceCommit", "source_commit"),
+            ):
+                require_source_value(
+                    record.get(field),
+                    row.get(source_field),
+                    f"{protein_id} OrganAge {field}",
+                )
 
     for cpg_id, cpg in entities["cpg"].items():
         for item in cpg.get("sourceDescriptions", []):
@@ -417,6 +601,61 @@ def validate_source_replay(
                 epigenetic_titles.get(item.get("sourceSheet")),
                 f"{cpg_id} source description",
             )
+        for record in cpg.get("agingEvidence", []):
+            row = source_row(
+                epigenetic[record["sourceSheet"]],
+                record["sourceRow"],
+                4,
+                f"{cpg_id} {record['source']}",
+            )
+            for field, source_field in (
+                ("effect", "Beta" if record["source"] == "cAge" else "HR"),
+                ("standardError", "SE"),
+                ("pValue", "p"),
+            ):
+                require_source_value(
+                    record.get(field),
+                    row.get(source_field),
+                    f"{cpg_id} {record['source']} {field}",
+                )
+            require_source_value(
+                cpg_id,
+                row.get("CpG"),
+                f"{cpg_id} {record['source']} identifier",
+            )
+            if record["source"] == "bAge":
+                for field, source_field in (
+                    ("hazardRatioCiLow", "HR_CI95_Low"),
+                    ("hazardRatioCiHigh", "HR_CI95_High"),
+                ):
+                    require_source_value(
+                        record.get(field),
+                        row.get(source_field),
+                        f"{cpg_id} bAge {field}",
+                    )
+                sensitivity = record.get("sensitivityAnalysis")
+                if not sensitivity:
+                    fail(f"{cpg_id}: missing bAge sensitivity analysis")
+                sensitivity_row = source_row(
+                    epigenetic["S4"],
+                    sensitivity["sourceRow"],
+                    4,
+                    f"{cpg_id} bAge sensitivity",
+                )
+                for field, source_field in (
+                    ("logHazardRatio", "logHR"),
+                    ("standardError", "SE"),
+                    ("zStatistic", "Z"),
+                    ("hazardRatio", "HR"),
+                    ("hazardRatioCiLow", "HR_CI95_Low"),
+                    ("hazardRatioCiHigh", "HR_CI95_High"),
+                    ("pValue", "p"),
+                ):
+                    require_source_value(
+                        sensitivity.get(field),
+                        sensitivity_row.get(source_field),
+                        f"{cpg_id} bAge sensitivity {field}",
+                    )
 
     for metabolite_id, metabolite in entities["metabolite"].items():
         source = chebi_rows.get(metabolite_id)
@@ -443,6 +682,14 @@ def validate_source_replay(
                 ("metaboliteName", "Metabolite"),
                 ("method", "Method"),
                 ("value", "Mean value/beta value"),
+                (
+                    "uncertainty",
+                    "Standard deviation (+-)/standard error",
+                ),
+                ("unit", "Unit of measurment"),
+                ("ageGroup", "(NEW) Age group"),
+                ("gender", "Gender"),
+                ("sample", "Tipe of sample used in study"),
                 ("pmid", "Study  PMID reference"),
             ):
                 expected = row.get(source_field)
@@ -624,17 +871,24 @@ def validate_gene_evidence(symbol: str, gene: dict[str, Any]) -> None:
 
 
 def validate() -> dict[str, int]:
+    json_files = validate_json_release()
     manifest = load_json(DATA_DIR / "manifest.json")
     collections = load_json(DATA_DIR / "collections.json")
     search_index = load_json(DATA_DIR / "search-index.json")
     quality = load_json(DATA_DIR / "quality-report.json")
     audit = load_json(DATA_DIR / "selection-audit.json")
+    home_summary = load_json(DATA_DIR / "home-summary.json")
     entities = load_entities(manifest)
 
     for source in manifest.get("sourceChecksums", []):
         source_path = str(source.get("path", ""))
         if Path(source_path).is_absolute() or "/Users/" in source_path:
             fail(f"absolute local source path published: {source_path}")
+        resolved_source = checksum_source_path(source_path)
+        if not resolved_source.exists():
+            fail(f"manifest source is missing: {source_path}")
+        if file_sha256(resolved_source) != source.get("sha256"):
+            fail(f"manifest source checksum differs: {source_path}")
 
     if set(entities) != EXPECTED_TYPES:
         fail(f"entity types are {set(entities)}, expected {EXPECTED_TYPES}")
@@ -658,6 +912,38 @@ def validate() -> dict[str, int]:
     }
     if index_keys != entity_keys:
         fail("search index and entity records differ")
+
+    expected_counts = {
+        entity_type: len(records)
+        for entity_type, records in entities.items()
+    }
+    if home_summary.get("entityCounts") != expected_counts:
+        fail("home summary counts differ from entity chunks")
+
+    for row in search_index:
+        entity = entities[row["type"]][row["id"]]
+        if row.get("chunk") != manifest["entities"][row["type"]][
+            "idToChunk"
+        ][row["id"]]:
+            fail(f"{row['type']} {row['id']}: incorrect search-index chunk")
+        if row.get("name") != (entity.get("name") or row["id"]):
+            fail(f"{row['type']} {row['id']}: search-index name differs")
+        if row.get("description") != entity.get("description"):
+            fail(
+                f"{row['type']} {row['id']}: search-index description differs"
+            )
+        expected_modules = (
+            [layer["key"] for layer in entity.get("evidenceLayers", [])]
+            if row["type"] == "gene"
+            else {
+                "cpg": ["epigenomics"],
+                "protein": ["proteomics"],
+                "metabolite": ["metabolomics"],
+                "pathway": ["pathways"],
+            }[row["type"]]
+        )
+        if row.get("modules") != expected_modules:
+            fail(f"{row['type']} {row['id']}: search-index modules differ")
 
     for entity_type in (
         "gene",
@@ -714,6 +1000,10 @@ def validate() -> dict[str, int]:
         require_url(annotation["hgncUrl"], f"{symbol} HGNC")
         validate_gene_evidence(symbol, gene)
         connections = gene["connections"]
+        if gene.get("evidence", {}).get("organAge") and not connections.get(
+            "proteins"
+        ):
+            fail(f"{symbol}: OrganAge evidence lacks a retained protein entity")
         for protein_id in connections.get("proteins", []):
             if protein_id not in proteins:
                 fail(f"{symbol}: unresolved protein {protein_id}")
@@ -839,8 +1129,16 @@ def validate() -> dict[str, int]:
             protein_id,
         )
         require_url(protein["url"], protein_id)
-        if protein["descriptionSource"] != "UniProtKB Function annotation":
-            fail(f"{protein_id}: protein lacks a UniProtKB function annotation")
+        if protein["descriptionSource"] not in {
+            "UniProtKB Function annotation",
+            "UniProtKB recommended protein name",
+        }:
+            fail(f"{protein_id}: unsupported UniProtKB description source")
+        if (
+            protein["descriptionSource"] == "UniProtKB Function annotation"
+            and not protein.get("function")
+        ):
+            fail(f"{protein_id}: function annotation is empty")
         if protein["geneSymbol"] not in genes:
             fail(f"{protein_id}: unresolved encoding gene")
         for pathway in protein.get("pathways", []):
@@ -1025,6 +1323,8 @@ def validate() -> dict[str, int]:
         "metabolites": len(metabolites),
         "pathways": len(pathways),
         "searchRecords": len(search_index),
+        "jsonFiles": json_files,
+        "sourceChecksums": len(manifest.get("sourceChecksums", [])),
     }
 
 
