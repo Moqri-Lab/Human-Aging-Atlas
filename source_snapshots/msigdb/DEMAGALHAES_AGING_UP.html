@@ -1,0 +1,989 @@
+ 
+
+
+
+  
+
+
+
+
+
+
+<!-- Copyright (c) 2013-2021 Broad Institute, Inc., Massachusetts Institute of Technology, and Regents of the University of California.  All rights reserved. -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <base href="/gsea/" />
+    
+    <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />
+    <meta name="verify-v1" content="/23Jlayki9tnRqU7DcCYrbFI7zPmHJ3HfeZltM6mK5Q=" />
+    <title>DEMAGALHAES_AGING_UP</title>
+    <link href='css/style.css' rel="stylesheet" type="text/css" />
+    <link href="images/icon_32x32.png" rel="icon" />
+</head>
+<body>
+  <div id="logo"><a href="index.jsp" target="_parent"><img src="images/GSEA-logo.gif" border="0" /></a></div>
+  <div id="wrapper">
+    <div id="breadcrumbs">
+      
+      
+      <a href="login.jsp" target="_parent">login</a><br/><a href="register.jsp" target="_parent">register</a>
+    </div>
+    <div id="search"> </div>
+    <div id="topnavs"> <!-- top horizontal nav bar -->
+      <ul>
+        <li><a href="index.jsp" rel="nofollow"  target="_parent">GSEA Home</a></li>
+        <li><a href="downloads.jsp" rel="nofollow"  target="_parent">Downloads</a></li>
+        <li><a href="msigdb/index.jsp" class="on" target="_parent">Molecular Signatures Database</a></li>
+        <li><a href="https://docs.gsea-msigdb.org/#" target="_blank">Documentation</a></li>
+        <li><a href="https://docs.gsea-msigdb.org/#Contact" target="_blank">Contact</a></li>
+        <li><a href="team.jsp" rel="nofollow"  target="_parent">Team</a></li>
+        
+      </ul>
+    </div>
+<div id="contentwrapper">
+  <div id="content_navs"  >
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="navs">
+          <div class="nav navCtl">
+            <ul>
+              <li><a href="msigdb/index.jsp" class="navHead">MSigDB Home</a></li>
+            </ul>
+          </div>
+          <div class="nav human">
+            <ul>
+              <li><span class="navHead">Human Collections</span></li>
+              <li><a href="msigdb/human/collections.jsp" class="navItem">About</a></li>
+              <li><a href="msigdb/human/genesets.jsp" class="navItem on">Browse</a></li>
+              <li><a href="msigdb/human/search.jsp" class="navItem">Search</a></li>
+              <li><a href="msigdb/human/annotate.jsp" class="navItem">Investigate</a></li>
+              <li><a href="msigdb/human/gene_families.jsp" class="navItem">Gene Families</a></li>
+            </ul>
+          </div>
+          <div class="nav mouse">
+            <ul>
+              <li><span class="navHead">Mouse Collections</span></li>
+              <li><a href="msigdb/mouse/collections.jsp" class="navItem">About</a></li>
+              <li><a href="msigdb/mouse/genesets.jsp" class="navItem">Browse</a></li>
+              <li><a href="msigdb/mouse/search.jsp" class="navItem">Search</a></li>
+              <li><a href="msigdb/mouse/annotate.jsp" class="navItem">Investigate</a></li>
+            </ul>
+          </div>
+          <div class="nav navCtl">
+            <ul>
+              <li><a href="msigdb/help.jsp" class="navHead">Help</a></li>
+            </ul>
+          </div>
+          
+            <p><br /><br /><br /><br />
+              <img src="images/UCSDlogo.png" width="146" height="33" border="0" style="padding-left: 3px;" /><br /><br />
+              <img src="images/BroadLogo.png" width="131" height="33" border="0" style="padding-left: 3px;" />
+            </p>
+          
+        </td>
+        <td class="margin"><img src="images/spacer.gif" width="34" height="1" /></td>
+        <td class="body">
+          
+            
+            
+              <h1 class="human">Human Gene Set: DEMAGALHAES_AGING_UP
+                
+              </h1>
+            
+          
+<link rel="stylesheet" type="text/css" href="yui/build/container/assets/container.css"> 
+<script type="text/javascript" src="yui/build/yahoo-dom-event/yahoo-dom-event.js"></script> 
+<script type="text/javascript" src="yui/build/animation/animation-min.js"></script> 
+<script type="text/javascript" src="yui/build/dragdrop/dragdrop-min.js"></script>
+<script type="text/javascript" src="yui/build/container/container-min.js"></script> 
+<script type="text/javascript" src="yui/build/dom/dom-min.js"></script> 
+<script type="text/javascript">
+  var contextIds = [];
+  var myTooltip;
+  var initFunction = function () {
+    myTooltip = new YAHOO.widget.Tooltip("myToolTipId", { 
+      context: contextIds,
+      showDelay: 100,
+      autodismissdelay: 20000 
+    });
+  };
+  YAHOO.util.Event.onDOMReady(initFunction);
+</script>
+<script type="text/javascript">
+  var q = 0;
+
+  function toggle(id) {
+    var element = document.getElementById(id);
+    element.style.display = element.style.display == 'none' ? '' : 'none';
+  }
+  
+  function toggleWithShowHide(tableId, showHideId) {
+    toggle(tableId);
+    var showHideSpan = document.getElementById(showHideId);
+    showHideSpan.innerHTML = showHideSpan.innerHTML == 'show' ? 'hide' : 'show';
+  }
+
+  function exportFounderGeneSets(fileType) {
+    document.exportForm.fileType.value = fileType;
+    document.exportForm.submit();
+  }
+</script>
+
+
+<br />
+
+
+<table class="lists4 human" width="100%" border="0" cellspacing="0" cellpadding="0">
+  <tr class="toprow">
+    <th>Standard name</th>
+    <td>DEMAGALHAES_AGING_UP</td>
+  </tr>
+  <tr>
+    <th>Systematic name</th>
+    <td>M2144</td>
+  </tr>
+  <tr>
+    <th>Brief description</th>
+    <td>Genes consistently overexpressed with age, based on meta-analysis of microarray data.</td>
+  </tr>
+  <tr>
+    <th>Full description or abstract</th>
+    <td>MOTIVATION: Numerous microarray studies of aging have been conducted, yet given the noisy nature of gene expression changes with age, elucidating the transcriptional features of aging and how these relate to physiological, biochemical and pathological changes remains a critical problem. RESULTS: We performed a meta-analysis of age-related gene expression profiles using 27 datasets from mice, rats and humans. Our results reveal several common signatures of aging, including 56 genes consistently overexpressed with age, the most significant of which was APOD, and 17 genes underexpressed with age. We characterized the biological processes associated with these signatures and found that age-related gene expression changes most notably involve an overexpression of inflammation and immune response genes and of genes associated with the lysosome. An underexpression of collagen genes and of genes associated with energy metabolism, particularly mitochondrial genes, as well as alterations in the expression of genes related to apoptosis, cell cycle and cellular senescence biomarkers, were also observed. By employing a new method that emphasizes sensitivity, our work further reveals previously unknown transcriptional changes with age in many genes, processes and functions. We suggest these molecular signatures reflect a combination of degenerative processes but also transcriptional responses to the process of aging. Overall, our results help to understand how transcriptional changes relate to the process of aging and could serve as targets for future studies. AVAILABILITY: http://genomics.senescence.info/uarrays/signatures.html. SUPPLEMENTARY INFORMATION: Supplementary data are available at Bioinformatics online.</td>
+  </tr>
+  <tr>
+    <th>Collection</th>
+    <td>C2: Curated<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CGP: Chemical and Genetic Perturbations</td>
+  </tr>
+  <tr>
+    <th>Source publication</th>
+    <td><a target='_blank' href='https://pubmed.ncbi.nlm.nih.gov/19189975'>Pubmed 19189975</a>&nbsp;&nbsp;&nbsp;Authors: de Magalhães JP,Curado J,Church GM</td>
+  </tr>
+  <tr>
+    <th>Exact source</th>
+    <td>http://genomics.senescence.info/genes/microarray.php?show=4&sort=1&page=1 Overexpressed</td>
+  </tr>
+  <tr>
+    <th>Related gene sets</th>
+    <td>
+      
+        
+        
+          
+            <a href="javascript:toggleWithShowHide('relatedByPubMedId', 'showHideByPubMedId')">
+              (<span id="showHideByPubMedId">show</span> 1 additional gene sets from the source publication)
+            </a>
+            <br/>
+            <div id="relatedByPubMedId" style="display: none;">
+              <br/>
+              
+                
+                <a href="msigdb/human/geneset/DEMAGALHAES_AGING_DN.html?ex=1">DEMAGALHAES_AGING_DN</a>
+              
+            </div>
+          
+          
+            <br/>
+            <a href="javascript:javascript:toggleWithShowHide('relatedByAuthors', 'showHideByAuthors')">
+              (<span id="showHideByAuthors">show</span> 20 gene sets from any of these authors)
+            </a>
+            <br/>
+            <div id="relatedByAuthors" style="display: none;">
+              <br/>
+              
+                
+                <a href="msigdb/human/geneset/YAO_HOXA10_TARGETS_VIA_PROGESTERONE_DN.html?ex=1">YAO_HOXA10_TARGETS_VIA_PROGESTERONE_DN</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_HOXA10_TARGETS_VIA_PROGESTERONE_UP.html?ex=1">YAO_HOXA10_TARGETS_VIA_PROGESTERONE_UP</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_0.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_0</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_1.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_1</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_10.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_10</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_11.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_11</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_12.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_12</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_13.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_13</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_14.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_14</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_15.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_15</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_16.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_16</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_17.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_17</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_2.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_2</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_3.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_3</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_4.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_4</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_5.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_5</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_6.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_6</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_7.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_7</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_8.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_8</a>
+              
+                <br/>
+                <a href="msigdb/human/geneset/YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_9.html?ex=1">YAO_TEMPORAL_RESPONSE_TO_PROGESTERONE_CLUSTER_9</a>
+              
+            </div>
+          
+          
+        
+      
+    </td>
+  </tr>
+  <tr>
+    <th>External links</th>
+    <td><a target='_blank' href=''></a></td>
+  </tr>
+  <tr>
+    <th>Filtered by similarity <a href="msigdb/help_annotations.jsp#filteredBySimilarity"><span class="info_icon human" id="filteredBySimilarityHelp"
+      title="Gene set candidates that were excluded from MSigDB as highly similar to this selected set."
+      >?</span></a>
+      </th>
+    <script type="text/javascript">
+      contextIds[q++] = "filteredBySimilarityHelp";
+    </script>
+    <td>
+        
+    </td>
+  </tr>
+  <tr>
+    <th>Source species</th>
+    <td>Homo sapiens</td>
+  </tr>
+  <tr>
+    <th>Contributed by</th>
+    <td>João Pedro de Magalhaães (University of Liverpool)</td>
+  </tr>
+  <tr>
+    <th>Source platform or<br/>identifier namespace</th>
+    <td>Human_NCBI_Gene_ID</td>
+  </tr>
+  <tr>
+    <th>Dataset references</th>
+    <td>
+      &nbsp;
+      
+      
+      
+    </td>
+  </tr>
+  <tr>
+    <th>Download gene set</th>
+    <td>format: <a href="msigdb/human/download_geneset.jsp?geneSetName=DEMAGALHAES_AGING_UP&fileType=grp">grp</a> | <a href="msigdb/human/download_geneset.jsp?geneSetName=DEMAGALHAES_AGING_UP&fileType=gmt">gmt</a> | <a href="msigdb/human/download_geneset.jsp?geneSetName=DEMAGALHAES_AGING_UP&fileType=xml">xml</a> | <a href="msigdb/human/download_geneset.jsp?geneSetName=DEMAGALHAES_AGING_UP&fileType=json">json</a> | <a href="msigdb/human/download_geneset.jsp?geneSetName=DEMAGALHAES_AGING_UP&fileType=TSV">TSV metadata</a></td></td>
+  </tr>
+  <tr>
+    <th>Compute overlaps <a href="msigdb/help_annotations.jsp#overlap"><span class="info_icon human" id="overlapHelp" 
+      title="Computes overlaps with gene sets in the selected MSigDB gene set collection"
+      >?</span></a></th>
+    <script type="text/javascript">
+      contextIds[q++] = "overlapHelp";
+    </script>
+    <td>
+      
+      <a href="javascript:toggleWithShowHide('overlapCollections', 'showHideOverlapCollections')">
+        (<span id="showHideOverlapCollections">show</span> collections to investigate for overlap with this gene set)
+      </a>
+      <br/>
+      <div id="overlapCollections" style="display:none;">
+        
+          
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=H&ex=1"><nobr>H: Hallmark</nobr></a>
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C1&ex=1"><nobr>C1: Positional</nobr></a>
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C2&ex=1"><nobr>C2: Curated</nobr></a>
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CGP&ex=1"><nobr>CGP: Chemical and Genetic Perturbations</nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP&ex=1"><nobr>CP: Canonical Pathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:BIOCARTA&ex=1"><nobr>CP:BIOCARTA: BioCarta Pathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:KEGG_MEDICUS&ex=1"><nobr>CP:KEGG_MEDICUS: KEGG Medicus Pathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:PID&ex=1"><nobr>CP:PID: PID Pathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:REACTOME&ex=1"><nobr>CP:REACTOME: Reactome Pathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:WIKIPATHWAYS&ex=1"><nobr>CP:WIKIPATHWAYS: WikiPathways</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CP:KEGG_LEGACY&ex=1"><nobr>CP:KEGG_LEGACY: KEGG Legacy Pathways</nobr></a>
+            
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C3&ex=1"><nobr>C3: Regulatory Target</nobr></a>
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=MIR&ex=1"><nobr>MIR: microRNA Targets</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=MIR:MIRDB&ex=1"><nobr>MIR:MIRDB: miRDB</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=MIR:MIR_LEGACY&ex=1"><nobr>MIR:MIR_LEGACY: MIR_Legacy</nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=TFT&ex=1"><nobr>TFT: Transcription Factor Targets</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=TFT:GTRD&ex=1"><nobr>TFT:GTRD: GTRD</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=TFT:TFT_LEGACY&ex=1"><nobr>TFT:TFT_LEGACY: TFT_Legacy</nobr></a>
+            
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C4&ex=1"><nobr>C4: Computational</nobr></a>
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=3CA&ex=1"><nobr>3CA: Curated Cancer Cell Atlas gene sets </nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CGN&ex=1"><nobr>CGN: Cancer Gene Neighborhoods</nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=CM&ex=1"><nobr>CM: Cancer Modules</nobr></a>
+            
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C5&ex=1"><nobr>C5: Ontology</nobr></a>
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=GO&ex=1"><nobr>GO: Gene Ontology</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=GO:BP&ex=1"><nobr>GO:BP: GO Biological Process</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=GO:CC&ex=1"><nobr>GO:CC: GO Cellular Component</nobr></a>
+            
+              <br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink"
+                href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=GO:MF&ex=1"><nobr>GO:MF: GO Molecular Function</nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=HPO&ex=1"><nobr>HPO: Human Phenotype Ontology</nobr></a>
+            
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C6&ex=1"><nobr>C6: Oncogenic Signature</nobr></a>
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C7&ex=1"><nobr>C7: Immunologic Signature</nobr></a>
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=IMMUNESIGDB&ex=1"><nobr>IMMUNESIGDB: ImmuneSigDB</nobr></a>
+            
+          
+            <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="spanLink" 
+              href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=VAX&ex=1"><nobr>VAX: HIPC Vaccine Response</nobr></a>
+            
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C8&ex=1"><nobr>C8: Cell Type Signature</nobr></a>
+          
+        
+          <br/>
+          <a href="msigdb/human/compute_overlaps.jsp?geneSetName=DEMAGALHAES_AGING_UP&collection=C9&ex=1"><nobr>C9: Computational Perturbation Signature</nobr></a>
+          
+        
+      </div>
+      
+    </td>
+  </tr>
+  <tr>
+    <th>Compendia expression profiles <a href="msigdb/help_annotations.jsp#compendia"><span class="info_icon human" id="compendiaHelp"
+      title="Displays this gene set's expression profile based on the selected compendium of expression data.">?</span></a></th>
+    <script type="text/javascript">
+      contextIds[q++] = "compendiaHelp";
+    </script>
+    <td>
+      
+      NG-CHM interactive heatmaps<br />
+      (<i>Please note that clustering takes a few seconds</i>)<br />
+      <a class="ext_link" href="msigdb/human/ngchmCompendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=gtex&ex=1" target="_blank">
+        <nobr>GTEx compendium</nobr>
+      </a><br/>
+      <a class="ext_link" href="msigdb/human/ngchmCompendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=novartisHuman&ex=1" target="_blank">
+        <nobr>Human tissue compendium (Novartis)</nobr>
+      </a><br/>
+      <a class="ext_link" href="msigdb/human/ngchmCompendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=cancerTissues&ex=1" target="_blank">
+        <nobr>Global Cancer Map (Broad Institute)</nobr>
+      </a><br/>
+      <a class="ext_link" href="msigdb/human/ngchmCompendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=cancerCellLines&ex=1" target="_blank">
+        <nobr>NCI-60 cell lines (National Cancer Institute)</nobr>
+      </a>
+      <br /><br />Legacy heatmaps (PNG)<br />
+      <a href="msigdb/human/compendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=gtex&ex=1">
+        <nobr>GTEx compendium</nobr>
+      </a><br/>
+      <a href="msigdb/human/compendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=novartisHuman&ex=1">
+        <nobr>Human tissue compendium (Novartis)</nobr>
+      </a><br/>
+      <a href="msigdb/human/compendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=cancerTissues&ex=1">
+        <nobr>Global Cancer Map (Broad Institute)</nobr>
+      </a><br/>
+      <a href="msigdb/human/compendium.jsp?geneSetName=DEMAGALHAES_AGING_UP&compendiumId=cancerCellLines&ex=1">
+        <nobr>NCI-60 cell lines (National Cancer Institute)</nobr>
+      </a>
+      
+      
+    </td>
+  </tr>
+  <tr>
+    <th>Advanced query</th>
+    <td>
+      
+      <a href="msigdb/human/annotate.jsp?geneSetName=DEMAGALHAES_AGING_UP">Further investigate</a> 
+        these 54 genes
+      
+    </td>
+  </tr>
+  
+  <tr>
+    <th>Gene families <a href="msigdb/help_annotations.jsp#families"><span class="info_icon human" id="geneFamiliesHelp"
+      title="Categorizes members of this gene set by gene families."
+      >?</span></a></th>
+    <script type="text/javascript">
+      contextIds[q++] = "geneFamiliesHelp";
+    </script>
+    <td>
+      
+      <a href="msigdb/human/gene_families.jsp?geneSetName=DEMAGALHAES_AGING_UP&ex=1">Categorize</a> these 
+      54 genes by gene family
+      
+    </td>
+  </tr>
+  
+  <tr>
+    <th>Show members</th>
+    <td>
+      <a href="javascript:toggleWithShowHide('geneListing', 'showHideMembers')">
+        (<span id="showHideMembers">show</span> 56 source identifiers mapped to 54 genes)
+      </a>
+      <br/>
+      <div id="geneListing" style="display: none;">
+        <br/>
+        <table border="0" cellpadding="0" cellspacing="0" align="left">
+          <tr>
+            <th valign="top" title="original member source identifier">Source<br/>Id</th>
+            <th valign="top" title="entrez gene id">NCBI&nbsp;(Entrez)<br/>Gene&nbsp;Id</th>
+            <th valign="top" title="human gene symbol equivalent">Gene<br/>Symbol</th>
+            <th valign="top" width="100%" title="description of the human gene">Gene<br/>Description</th>
+          </tr>
+          
+            <tr >
+              <td valign="top">10397</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10397' title='view NCBI entry for Entrez gene id'>10397</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=NDRG1' title='view Ensembl entry for gene symbol'>NDRG1</a></td>
+              <td valign="top" width="100%">N-myc downstream regulated 1 [Source:HGNC ...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10457</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10457' title='view NCBI entry for Entrez gene id'>10457</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=GPNMB' title='view Ensembl entry for gene symbol'>GPNMB</a></td>
+              <td valign="top" width="100%">glycoprotein nmb [Source:HGNC Symbol;Acc:H...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10493</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10493' title='view NCBI entry for Entrez gene id'>10493</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=VAT1' title='view Ensembl entry for gene symbol'>VAT1</a></td>
+              <td valign="top" width="100%">vesicle amine transport 1 [Source:HGNC Sym...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10577</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10577' title='view NCBI entry for Entrez gene id'>10577</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=NPC2' title='view Ensembl entry for gene symbol'>NPC2</a></td>
+              <td valign="top" width="100%">NPC intracellular cholesterol transporter ...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10628</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10628' title='view NCBI entry for Entrez gene id'>10628</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=TXNIP' title='view Ensembl entry for gene symbol'>TXNIP</a></td>
+              <td valign="top" width="100%">thioredoxin interacting protein [Source:HG...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10728</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10728' title='view NCBI entry for Entrez gene id'>10728</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=PTGES3' title='view Ensembl entry for gene symbol'>PTGES3</a></td>
+              <td valign="top" width="100%">prostaglandin E synthase 3 [Source:HGNC Sy...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10870</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10870' title='view NCBI entry for Entrez gene id'>10870</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=HCST' title='view Ensembl entry for gene symbol'>HCST</a></td>
+              <td valign="top" width="100%">hematopoietic cell signal transducer [Sour...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">10972</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/10972' title='view NCBI entry for Entrez gene id'>10972</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=TMED10' title='view Ensembl entry for gene symbol'>TMED10</a></td>
+              <td valign="top" width="100%">transmembrane p24 trafficking protein 10 [...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">1191</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/1191' title='view NCBI entry for Entrez gene id'>1191</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=CLU' title='view Ensembl entry for gene symbol'>CLU</a></td>
+              <td valign="top" width="100%">clusterin [Source:HGNC Symbol;Acc:HGNC:2095]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">1520</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/1520' title='view NCBI entry for Entrez gene id'>1520</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=CTSS' title='view Ensembl entry for gene symbol'>CTSS</a></td>
+              <td valign="top" width="100%">cathepsin S [Source:HGNC Symbol;Acc:HGNC:2...</td>
+            </tr>
+          
+            <tr class="unmapped" title="original member source Id not mapped to a gene">
+              <td valign="top">16061</td>
+              <td valign="top">&nbsp;</td>
+              <td valign="top">&nbsp;</td>
+              <td valign="top" width="100%">&nbsp;</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">219972</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/219972' title='view NCBI entry for Entrez gene id'>219972</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=MPEG1' title='view Ensembl entry for gene symbol'>MPEG1</a></td>
+              <td valign="top" width="100%">macrophage expressed 1 [Source:HGNC Symbol...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2202</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2202' title='view NCBI entry for Entrez gene id'>2202</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=EFEMP1' title='view Ensembl entry for gene symbol'>EFEMP1</a></td>
+              <td valign="top" width="100%">EGF containing fibulin extracellular matri...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2212</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2212' title='view NCBI entry for Entrez gene id'>2212</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=FCGR2A' title='view Ensembl entry for gene symbol'>FCGR2A</a></td>
+              <td valign="top" width="100%">Fc gamma receptor IIa [Source:HGNC Symbol;...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2213</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2213' title='view NCBI entry for Entrez gene id'>2213</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=FCGR2B' title='view Ensembl entry for gene symbol'>FCGR2B</a></td>
+              <td valign="top" width="100%">Fc gamma receptor IIb [Source:HGNC Symbol;...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">22821</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/22821' title='view NCBI entry for Entrez gene id'>22821</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=RASA3' title='view Ensembl entry for gene symbol'>RASA3</a></td>
+              <td valign="top" width="100%">RAS p21 protein activator 3 [Source:HGNC S...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">25932</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/25932' title='view NCBI entry for Entrez gene id'>25932</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=CLIC4' title='view Ensembl entry for gene symbol'>CLIC4</a></td>
+              <td valign="top" width="100%">chloride intracellular channel 4 [Source:H...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2634</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2634' title='view NCBI entry for Entrez gene id'>2634</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=GBP2' title='view Ensembl entry for gene symbol'>GBP2</a></td>
+              <td valign="top" width="100%">guanylate binding protein 2 [Source:HGNC S...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2670</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2670' title='view NCBI entry for Entrez gene id'>2670</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=GFAP' title='view Ensembl entry for gene symbol'>GFAP</a></td>
+              <td valign="top" width="100%">glial fibrillary acidic protein [Source:HG...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2799</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2799' title='view NCBI entry for Entrez gene id'>2799</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=GNS' title='view Ensembl entry for gene symbol'>GNS</a></td>
+              <td valign="top" width="100%">glucosamine (N-acetyl)-6-sulfatase [Source...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">2938</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/2938' title='view NCBI entry for Entrez gene id'>2938</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=GSTA1' title='view Ensembl entry for gene symbol'>GSTA1</a></td>
+              <td valign="top" width="100%">glutathione S-transferase alpha 1 [Source:...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">3006</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/3006' title='view NCBI entry for Entrez gene id'>3006</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=H1-2' title='view Ensembl entry for gene symbol'>H1-2</a></td>
+              <td valign="top" width="100%">H1.2 linker histone, cluster member [Sourc...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">3039</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/3039' title='view NCBI entry for Entrez gene id'>3039</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=HBA1' title='view Ensembl entry for gene symbol'>HBA1</a></td>
+              <td valign="top" width="100%">hemoglobin subunit alpha 1 [Source:HGNC Sy...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">306</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/306' title='view NCBI entry for Entrez gene id'>306</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ANXA3' title='view Ensembl entry for gene symbol'>ANXA3</a></td>
+              <td valign="top" width="100%">annexin A3 [Source:HGNC Symbol;Acc:HGNC:541]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">308</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/308' title='view NCBI entry for Entrez gene id'>308</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ANXA5' title='view Ensembl entry for gene symbol'>ANXA5</a></td>
+              <td valign="top" width="100%">annexin A5 [Source:HGNC Symbol;Acc:HGNC:543]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">3135</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/3135' title='view NCBI entry for Entrez gene id'>3135</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=HLA-G' title='view Ensembl entry for gene symbol'>HLA-G</a></td>
+              <td valign="top" width="100%">major histocompatibility complex, class I,...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">347</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/347' title='view NCBI entry for Entrez gene id'>347</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=APOD' title='view Ensembl entry for gene symbol'>APOD</a></td>
+              <td valign="top" width="100%">apolipoprotein D [Source:HGNC Symbol;Acc:H...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">3512</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/3512' title='view NCBI entry for Entrez gene id'>3512</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=JCHAIN' title='view Ensembl entry for gene symbol'>JCHAIN</a></td>
+              <td valign="top" width="100%">joining chain of multimeric IgA and IgM [S...</td>
+            </tr>
+          
+            <tr class="unmapped" title="original member source Id not mapped to a gene">
+              <td valign="top">360231</td>
+              <td valign="top">&nbsp;</td>
+              <td valign="top">&nbsp;</td>
+              <td valign="top" width="100%">&nbsp;</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">360341</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/9201' title='view NCBI entry for Entrez gene id'>9201</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=DCLK1' title='view Ensembl entry for gene symbol'>DCLK1</a></td>
+              <td valign="top" width="100%">doublecortin like kinase 1 [Source:HGNC Sy...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">3958</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/3958' title='view NCBI entry for Entrez gene id'>3958</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=LGALS3' title='view Ensembl entry for gene symbol'>LGALS3</a></td>
+              <td valign="top" width="100%">galectin 3 [Source:HGNC Symbol;Acc:HGNC:6563]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">4069</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/4069' title='view NCBI entry for Entrez gene id'>4069</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=LYZ' title='view Ensembl entry for gene symbol'>LYZ</a></td>
+              <td valign="top" width="100%">lysozyme [Source:HGNC Symbol;Acc:HGNC:6740]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">4257</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/4257' title='view NCBI entry for Entrez gene id'>4257</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=MGST1' title='view Ensembl entry for gene symbol'>MGST1</a></td>
+              <td valign="top" width="100%">microsomal glutathione S-transferase 1 [So...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">4478</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/4478' title='view NCBI entry for Entrez gene id'>4478</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=MSN' title='view Ensembl entry for gene symbol'>MSN</a></td>
+              <td valign="top" width="100%">moesin [Source:HGNC Symbol;Acc:HGNC:7373]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">4494</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/4494' title='view NCBI entry for Entrez gene id'>4494</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=MT1F' title='view Ensembl entry for gene symbol'>MT1F</a></td>
+              <td valign="top" width="100%">metallothionein 1F [Source:HGNC Symbol;Acc...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">5046</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/5046' title='view NCBI entry for Entrez gene id'>5046</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=PCSK6' title='view Ensembl entry for gene symbol'>PCSK6</a></td>
+              <td valign="top" width="100%">proprotein convertase subtilisin/kexin typ...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">567</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/567' title='view NCBI entry for Entrez gene id'>567</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=B2M' title='view Ensembl entry for gene symbol'>B2M</a></td>
+              <td valign="top" width="100%">beta-2-microglobulin [Source:HGNC Symbol;A...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">5717</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/5717' title='view NCBI entry for Entrez gene id'>5717</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=PSMD11' title='view Ensembl entry for gene symbol'>PSMD11</a></td>
+              <td valign="top" width="100%">proteasome 26S subunit, non-ATPase 11 [Sou...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">57674</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/57674' title='view NCBI entry for Entrez gene id'>57674</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=RNF213' title='view Ensembl entry for gene symbol'>RNF213</a></td>
+              <td valign="top" width="100%">ring finger protein 213 [Source:HGNC Symbo...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">6275</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/6275' title='view NCBI entry for Entrez gene id'>6275</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=S100A4' title='view Ensembl entry for gene symbol'>S100A4</a></td>
+              <td valign="top" width="100%">S100 calcium binding protein A4 [Source:HG...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">6277</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/6277' title='view NCBI entry for Entrez gene id'>6277</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=S100A6' title='view Ensembl entry for gene symbol'>S100A6</a></td>
+              <td valign="top" width="100%">S100 calcium binding protein A6 [Source:HG...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">6446</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/6446' title='view NCBI entry for Entrez gene id'>6446</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=SGK1' title='view Ensembl entry for gene symbol'>SGK1</a></td>
+              <td valign="top" width="100%">serum/glucocorticoid regulated kinase 1 [S...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">6696</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/6696' title='view NCBI entry for Entrez gene id'>6696</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=SPP1' title='view Ensembl entry for gene symbol'>SPP1</a></td>
+              <td valign="top" width="100%">secreted phosphoprotein 1 [Source:HGNC Sym...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">710</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/710' title='view NCBI entry for Entrez gene id'>710</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=SERPING1' title='view Ensembl entry for gene symbol'>SERPING1</a></td>
+              <td valign="top" width="100%">serpin family G member 1 [Source:HGNC Symb...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">712</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/712' title='view NCBI entry for Entrez gene id'>712</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=C1QA' title='view Ensembl entry for gene symbol'>C1QA</a></td>
+              <td valign="top" width="100%">complement C1q A chain [Source:HGNC Symbol...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">713</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/713' title='view NCBI entry for Entrez gene id'>713</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=C1QB' title='view Ensembl entry for gene symbol'>C1QB</a></td>
+              <td valign="top" width="100%">complement C1q B chain [Source:HGNC Symbol...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">714</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/714' title='view NCBI entry for Entrez gene id'>714</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=C1QC' title='view Ensembl entry for gene symbol'>C1QC</a></td>
+              <td valign="top" width="100%">complement C1q C chain [Source:HGNC Symbol...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">718</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/718' title='view NCBI entry for Entrez gene id'>718</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=C3' title='view Ensembl entry for gene symbol'>C3</a></td>
+              <td valign="top" width="100%">complement C3 [Source:HGNC Symbol;Acc:HGNC...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">720</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/720' title='view NCBI entry for Entrez gene id'>720</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=C4A' title='view Ensembl entry for gene symbol'>C4A</a></td>
+              <td valign="top" width="100%">complement C4A (Chido/Rodgers blood group)...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">7450</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/7450' title='view NCBI entry for Entrez gene id'>7450</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=VWF' title='view Ensembl entry for gene symbol'>VWF</a></td>
+              <td valign="top" width="100%">von Willebrand factor [Source:HGNC Symbol;...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">7805</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/7805' title='view NCBI entry for Entrez gene id'>7805</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=LAPTM5' title='view Ensembl entry for gene symbol'>LAPTM5</a></td>
+              <td valign="top" width="100%">lysosomal protein transmembrane 5 [Source:...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">79139</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/79139' title='view NCBI entry for Entrez gene id'>79139</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=DERL1' title='view Ensembl entry for gene symbol'>DERL1</a></td>
+              <td valign="top" width="100%">derlin 1 [Source:HGNC Symbol;Acc:HGNC:28454]</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">79602</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/79602' title='view NCBI entry for Entrez gene id'>79602</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ADIPOR2' title='view Ensembl entry for gene symbol'>ADIPOR2</a></td>
+              <td valign="top" width="100%">adiponectin receptor 2 [Source:HGNC Symbol...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">90865</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/90865' title='view NCBI entry for Entrez gene id'>90865</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=IL33' title='view Ensembl entry for gene symbol'>IL33</a></td>
+              <td valign="top" width="100%">interleukin 33 [Source:HGNC Symbol;Acc:HGN...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">9516</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/9516' title='view NCBI entry for Entrez gene id'>9516</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=LITAF' title='view Ensembl entry for gene symbol'>LITAF</a></td>
+              <td valign="top" width="100%">lipopolysaccharide induced TNF factor [Sou...</td>
+            </tr>
+          
+            <tr >
+              <td valign="top">9813</td>
+              <td valign="top"><a target='_blank' href='http://view.ncbi.nlm.nih.gov/gene/9813' title='view NCBI entry for Entrez gene id'>9813</a></td>
+              <td valign="top"><a target='_blank' href='http://ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=EFCAB14' title='view Ensembl entry for gene symbol'>EFCAB14</a></td>
+              <td valign="top" width="100%">EF-hand calcium binding domain 14 [Source:...</td>
+            </tr>
+          
+        </table>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <th>Version history</th>
+    <td>
+      
+        
+        3.1: First introduced
+        
+      
+            
+      
+    </td>
+  </tr>
+</table>
+
+</div>
+<br />
+<br />
+
+<h2>Creative Commons Attribution 4.0 International License (CC-BY-4.0)</h2>
+
+The contents of this gene set are protected by copyright (c) 2004-2026 Broad Institute, Inc., Massachusetts Institute of Technology, 
+and Regents of the University of California, subject to the terms and conditions of the 
+<a href="http://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License</a>. 
+
+
+
+
+
+<br />
+<br /><p>
+See <a href="msigdb_license_terms.jsp">the full MSigDB license terms here</a>.</p>
+
+
+        </td> <!-- body -->
+      </tr>
+    </table>
+  </div> <!--  content_navs -->
+  
+</div> <!-- contentwrapper -->
+  <div align="left" id="footer" style="padding-right: 5%; padding-left:5%;">
+    Copyright (c) 2004-2026 Broad Institute, Inc., Massachusetts Institute of Technology, and Regents of the University of California.  All rights reserved.
+  </div>
+</div>  <!--wrapper ends here -->
+</body>
+</html>

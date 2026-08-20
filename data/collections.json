@@ -21,12 +21,13 @@
       ]
     },
     {
-      "description": "Human multi-tissue gene-expression associations with chronological age.",
+      "description": "Human tAge associations and retained MSigDB aging-expression UP and DN gene sets.",
       "key": "transcriptomics",
       "label": "Transcriptomics",
       "primaryType": "gene",
       "sources": [
-        "tAge"
+        "tAge",
+        "MSigDB"
       ]
     },
     {
@@ -50,7 +51,7 @@
       ]
     },
     {
-      "description": "Direct human pathway mappings for retained atlas entities.",
+      "description": "Candidate pathways supported by at least two retained aging-evidence modalities through direct human Reactome mappings.",
       "key": "pathways",
       "label": "Pathways",
       "primaryType": "pathway",
@@ -89,6 +90,13 @@
       "publicationUrl": "https://doi.org/10.1038/s41586-026-10542-3",
       "role": "Human multi-tissue transcriptomic associations",
       "url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-026-10542-3/MediaObjects/41586_2026_10542_MOESM4_ESM.xlsx"
+    },
+    {
+      "group": "Aging evidence",
+      "layer": "transcriptomics",
+      "name": "MSigDB",
+      "role": "Published aging-expression UP and DN gene sets",
+      "url": "https://www.gsea-msigdb.org/gsea/msigdb/human/geneset/DEMAGALHAES_AGING_UP.html"
     },
     {
       "group": "Aging evidence",

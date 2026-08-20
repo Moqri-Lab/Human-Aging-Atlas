@@ -1,19 +1,56 @@
-<!-- Repository release refreshed 2026-08-13. -->
+# Human Aging Atlas
 
-# Human Aging Atlas (V3)
+**Current release: V4 (August 2026)**
 
-Version 3 is a source-traceable static preview of the Human Aging Atlas. It is
-kept separate from earlier project deliverables.
+The Human Aging Atlas is a source-traceable reference for examining human
+aging evidence across multiple biological layers. V4 brings aging-associated
+genes, CpG sites, proteins, metabolites, and pathways into one searchable
+interface while preserving the source and evidence type behind each record.
 
-The current static release contains 1,000 human genes and six searchable
-evidence areas:
+## Clinical and scientific purpose
+
+Aging biology is measured in different ways, and evidence from one layer does
+not automatically establish evidence in another. The Atlas therefore keeps
+curated genomic evidence, epigenetic associations, transcriptomic
+associations, proteomic age-model features, metabolomic measurements, and
+pathway annotations distinct. This allows researchers and clinical
+investigators to compare evidence without treating all observations as
+equivalent.
+
+The Atlas is intended to support evidence review, hypothesis generation,
+cross-omic comparison, and prioritization of pathways for further study. It
+does not assign clinical actionability, establish causality, or replace review
+of the underlying studies. CpG-to-gene annotations identify the gene reported
+by the source; they do not prove regulation. Pathway membership provides
+biological context and does not by itself imply a direct interaction or a
+causal mechanism.
+
+V4 prioritizes pathways supported by at least two retained evidence
+modalities. This reproducible rule identifies pathways represented across more
+than one type of aging evidence, but it is not a clinical score or a formal
+pathway-enrichment result.
+
+## V4 evidence framework
+
+The current static release contains:
+
+- 1,966 HGNC-normalized human genes
+- 984 unique CpG sites selected from 500 cAge and 500 bAge source rows
+- 575 UniProtKB proteins represented in OrganAge
+- 270 ChEBI-resolved metabolites represented in MetaboAge DB
+- 1,154 human Reactome pathways supported by at least two retained modalities
+- 4,949 searchable entity records
+
+The six searchable evidence areas are:
 
 - Genomics: GenAge and LongevityMap
 - Epigenomics: cAge and bAge
-- Transcriptomics: human tAge records
+- Transcriptomics: 500 successfully mapped human tAge genes and the retained
+  MSigDB aging-expression UP/DN signatures
 - Proteomics: OrganAge evidence with UniProtKB protein identity
 - Metabolomics: MetaboAge DB evidence with ChEBI identity
-- Pathways: direct human Reactome physical-entity mappings
+- Pathways: direct human Reactome mappings supported by at least two retained
+  aging-evidence modalities
 
 Gene, protein, and metabolite pathway links come directly from the
 corresponding Reactome physical-entity mapping files. Shared pathway membership
@@ -48,23 +85,37 @@ snapshots. The website itself does not call external APIs at runtime.
 
 The build writes:
 
-- `data/selection-audit.json`: deterministic 1,000-gene selection
+- `data/selection-audit.json`: deterministic source-defined gene union
+- `data/source-selection-report.json`: source-specific selection and pathway
+  support counts
 - `data/quality-report.json`: field and description coverage
 - `data/manifest.json`: release rules, source checksums, and chunk index
 
-Validation replays retained GenAge, LongevityMap, cAge/bAge, tAge, OrganAge,
-and MetaboAge values against their local source rows. It also checks UniProtKB
-functions or recommended-name fallbacks, ChEBI definitions, Reactome
-descriptions, and direct Reactome mapping rows. A source-row mismatch stops the
-build.
+Validation independently rebuilds the retained GenAge, LongevityMap, cAge,
+bAge, tAge, MSigDB, OrganAge, and MetaboAge selections from local source
+snapshots. It checks every published entity identifier, retained source row,
+UniProtKB function or recommended-name fallback, ChEBI definition, Reactome
+description, direct Reactome mapping, and pathway modality count. A mismatch
+stops the build.
 
-## Website
+## Website and data model
 
-The GitHub Pages deployment serves the static files in this repository. The
-website does not require a database or call external APIs at runtime.
+V4 is a static, browser-based release and does not require a database or call
+external APIs at runtime. Each page is generated from validated JSON records.
+The same entity and relationship model can later be served from normalized
+Parquet tables, PostgreSQL, and an API without changing the scientific meaning
+of the displayed fields.
 
-**Live V3 website:**  
-https://moqri-lab.org/Human-Aging-Atlas/
+The source workbooks and downloaded reference files remain the evidence of
+record. Generated JSON files are presentation artifacts and can be reproduced
+from the retained source snapshots by the build scripts above.
+
+**Live website:** https://moqri-lab.org/Human-Aging-Atlas/
+
+## Contributors
+
+Developed by the Moqri Lab for the Human Aging Atlas project. V4 development
+and data engineering: Rey Zafarnejad, PhD, MS.
 
 ## Run locally
 

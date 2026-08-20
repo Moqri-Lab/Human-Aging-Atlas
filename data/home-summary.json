@@ -1,9 +1,9 @@
 {
   "entityCounts": {
-    "cpg": 1697,
-    "gene": 1000,
+    "cpg": 984,
+    "gene": 1966,
     "metabolite": 270,
-    "pathway": 1467,
-    "protein": 111
+    "pathway": 1154,
+    "protein": 575
   }
 }

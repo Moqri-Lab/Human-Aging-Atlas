@@ -10,6 +10,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from v4_gene_sources import (
+    CURATION_WORKBOOK,
+    EPIGENETIC_PATH,
+    GENAGE_PATH,
+    LONGEVITY_PATH,
+    MGI_PATH,
+    MSIGDB_URLS,
+    ORGANAGE_PATH,
+    TRANSCRIPTOMIC_PATH,
+    build_v4_gene_sources,
+)
 from source_loaders import (
     ASSETS_DIR,
     CHUNK_SIZE,
@@ -48,33 +59,8 @@ from source_loaders import (
 )
 
 
-GENE_LIMIT = 1000
-SCHEMA_VERSION = 11
-PRIORITY_GENE_SYMBOLS = (
-    "TP53",
-    "APOE",
-    "FOXO3",
-    "FOXO1",
-    "SIRT1",
-    "SIRT3",
-    "MTOR",
-    "IGF1",
-    "IGF1R",
-    "KL",
-    "TERT",
-    "LMNA",
-    "CDKN2A",
-    "CDKN1A",
-    "WRN",
-    "ATM",
-    "SOD2",
-    "AKT1",
-    "PPARGC1A",
-    "NFE2L2",
-    "RB1",
-    "IL6",
-    "TNF",
-)
+SCHEMA_VERSION = 12
+PATHWAY_MODALITY_MINIMUM = 2
 MODULES = (
     {
         "key": "genomics",
@@ -94,10 +80,10 @@ MODULES = (
         "key": "transcriptomics",
         "label": "Transcriptomics",
         "primaryType": "gene",
-        "sources": ["tAge"],
+        "sources": ["tAge", "MSigDB"],
         "description": (
-            "Human multi-tissue gene-expression associations with "
-            "chronological age."
+            "Human tAge associations and retained MSigDB aging-expression "
+            "UP and DN gene sets."
         ),
     },
     {
@@ -122,7 +108,10 @@ MODULES = (
         "label": "Pathways",
         "primaryType": "pathway",
         "sources": ["Reactome"],
-        "description": "Direct human pathway mappings for retained atlas entities.",
+        "description": (
+            "Candidate pathways supported by at least two retained aging-"
+            "evidence modalities through direct human Reactome mappings."
+        ),
     },
 )
 
@@ -169,8 +158,8 @@ def apply_gene_descriptions(
     genes: dict[str, dict[str, Any]],
     hgnc_by_symbol: dict[str, dict[str, str]],
 ) -> None:
-    ncbi_snapshot = load_snapshot("ncbi_gene_descriptions.json")
-    ncbi_records = ncbi_snapshot.get("records", {})
+    cache_path = SNAPSHOT_DIR / "ncbi_gene_source_cache.json"
+    ncbi_records = json.loads(cache_path.read_text(encoding="utf-8"))
     for symbol, gene in genes.items():
         annotation = gene.get("annotation", {})
         entrez_id = clean(annotation.get("humanEntrezId"))
@@ -278,7 +267,7 @@ def manifest_source_path(path: Path) -> str:
         (PUBLIC_ATLAS, "legacy_atlas"),
         (
             Path(__file__).resolve().parent.parent,
-            "human-aging-atlas-v3-internal",
+            "human-aging-atlas-v4",
         ),
     ):
         try:
@@ -286,6 +275,86 @@ def manifest_source_path(path: Path) -> str:
         except ValueError:
             continue
     return path.name
+
+
+def pathway_support(
+    pathway: dict[str, Any],
+    genes: dict[str, dict[str, Any]],
+    proteins: dict[str, dict[str, Any]],
+    metabolites: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return independent retained modalities directly represented in a pathway."""
+    gene_symbols = {
+        row["symbol"]
+        for row in pathway.get("genes", [])
+        if row.get("symbol") in genes
+    }
+    support: list[dict[str, Any]] = []
+    for key, label in (
+        ("genomics", "Genomics"),
+        ("epigenomics", "Epigenomics"),
+        ("transcriptomics", "Transcriptomics"),
+    ):
+        members = sorted(
+            symbol
+            for symbol in gene_symbols
+            if key
+            in genes[symbol].get("coverage", {}).get(
+                "retainedModalities", []
+            )
+        )
+        if members:
+            support.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "memberCount": len(members),
+                    "memberIds": members,
+                }
+            )
+    protein_ids = sorted(
+        {
+            row["id"]
+            for row in pathway.get("proteins", [])
+            if row.get("id") in proteins
+        },
+        key=natural_key,
+    )
+    if protein_ids:
+        support.append(
+            {
+                "key": "proteomics",
+                "label": "Proteomics",
+                "memberCount": len(protein_ids),
+                "memberIds": protein_ids,
+            }
+        )
+    metabolite_ids = sorted(
+        {
+            row["id"]
+            for row in pathway.get("metabolites", [])
+            if row.get("id") in metabolites
+        },
+        key=natural_key,
+    )
+    if metabolite_ids:
+        support.append(
+            {
+                "key": "metabolomics",
+                "label": "Metabolomics",
+                "memberCount": len(metabolite_ids),
+                "memberIds": metabolite_ids,
+            }
+        )
+    return support
+
+
+def filter_entity_pathways(
+    rows: list[dict[str, Any]], retained: set[str]
+) -> list[dict[str, Any]]:
+    return deduplicate_links(
+        [row for row in rows if row.get("id") in retained]
+    )
 
 
 def build() -> dict[str, Any]:
@@ -301,19 +370,16 @@ def build() -> dict[str, Any]:
             logo_path,
         )
 
-    all_genes = load_public_genes()
-    ranked = rank_gene_candidates(all_genes)
-    selected_symbols, selection_audit = choose_genes(all_genes, ranked)
-    selected = set(selected_symbols)
+    genes, cpgs, selection_audit, source_selection = (
+        build_v4_gene_sources()
+    )
+    selected_symbols = sorted(genes)
+    selected = set(genes)
     hgnc_by_symbol, by_entrez = load_hgnc()
-    genes = {
-        symbol: prune_gene_record(all_genes[symbol])
-        for symbol in selected_symbols
-    }
     apply_gene_descriptions(genes, hgnc_by_symbol)
     add_evidence_urls(genes)
 
-    pathways, gene_pathways = load_reactome(selected, by_entrez)
+    all_pathways, gene_pathways = load_reactome(selected, by_entrez)
     proteins, gene_proteins = load_uniprot(selected, genes)
     proteins = {
         accession: protein
@@ -331,7 +397,7 @@ def build() -> dict[str, Any]:
         ]
         for symbol, accessions in gene_proteins.items()
     }
-    attach_reactome_proteins(pathways, proteins)
+    attach_reactome_proteins(all_pathways, proteins)
     for protein in proteins.values():
         symbol = protein["geneSymbol"]
         protein["pathways"] = deduplicate_links(
@@ -343,7 +409,7 @@ def build() -> dict[str, Any]:
 
     compounds, metabolite_name_lookup = load_chebi()
     attach_reactome_metabolites(
-        pathways,
+        all_pathways,
         compounds,
     )
     aging_metabolites = load_metaboage(
@@ -356,16 +422,40 @@ def build() -> dict[str, Any]:
         if entity_id in compounds
         and compounds[entity_id].get("definition")
     }
+    pathway_support_distribution: Counter[int] = Counter()
+    all_supported_pathway_count = 0
+    priority_pathways: dict[str, dict[str, Any]] = {}
+    for pathway_id, pathway in all_pathways.items():
+        pathway["modalitySupport"] = pathway_support(
+            pathway, genes, proteins, metabolites
+        )
+        modality_count = len(pathway["modalitySupport"])
+        if modality_count:
+            all_supported_pathway_count += 1
+            pathway_support_distribution[modality_count] += 1
+        if modality_count >= PATHWAY_MODALITY_MINIMUM:
+            pathway["modalityCount"] = modality_count
+            pathway["selectionRule"] = (
+                "Direct Reactome mappings from at least two independent "
+                "retained aging-evidence modalities"
+            )
+            priority_pathways[pathway_id] = pathway
+    pathways = priority_pathways
+    retained_pathway_ids = set(pathways)
+
+    for protein in proteins.values():
+        protein["pathways"] = filter_entity_pathways(
+            protein.get("pathways", []), retained_pathway_ids
+        )
     for metabolite in metabolites.values():
-        metabolite["pathways"] = deduplicate_links(
-            [
-                row
-                for row in metabolite.get("pathways", [])
-                if row["id"] in pathways
-            ]
+        metabolite["pathways"] = filter_entity_pathways(
+            metabolite.get("pathways", []), retained_pathway_ids
         )
 
-    cpgs, gene_cpgs = add_gene_evidence_cpgs(genes)
+    gene_cpgs: dict[str, list[str]] = {}
+    for cpg_id, cpg in cpgs.items():
+        for mapping in cpg.get("geneMappings", []):
+            gene_cpgs.setdefault(mapping["symbol"], []).append(cpg_id)
 
     for pathway in pathways.values():
         pathway["genes"] = [
@@ -459,6 +549,82 @@ def build() -> dict[str, Any]:
         "protein": proteins,
         "metabolite": metabolites,
         "pathway": pathways,
+    }
+
+    source_selection["pathways"] = {
+        "humanReactomePathways": len(all_pathways),
+        "withAtLeastOneRetainedModality": all_supported_pathway_count,
+        "priorityRule": (
+            "At least two independent retained aging-evidence modalities "
+            "through direct human Reactome mappings"
+        ),
+        "publishedPathways": len(pathways),
+        "supportDistribution": {
+            str(key): value
+            for key, value in sorted(pathway_support_distribution.items())
+        },
+        "allReactomeDirectCoverage": {
+            "genes": len(
+                {
+                    row["symbol"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("genes", [])
+                    if row.get("symbol") in genes
+                }
+            ),
+            "proteins": len(
+                {
+                    row["id"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("proteins", [])
+                    if row.get("id") in proteins
+                }
+            ),
+            "metabolites": len(
+                {
+                    row["id"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("metabolites", [])
+                    if row.get("id") in metabolites
+                }
+            ),
+        },
+        "publishedPriorityPathwayCoverage": {
+            "genes": len(
+                {
+                    row["symbol"]
+                    for pathway in pathways.values()
+                    for row in pathway.get("genes", [])
+                }
+            ),
+            "proteins": len(
+                {
+                    row["id"]
+                    for pathway in pathways.values()
+                    for row in pathway.get("proteins", [])
+                }
+            ),
+            "metabolites": len(
+                {
+                    row["id"]
+                    for pathway in pathways.values()
+                    for row in pathway.get("metabolites", [])
+                }
+            ),
+        },
+        "pathwaysByModality": {
+            key: sum(
+                any(item["key"] == key for item in pathway["modalitySupport"])
+                for pathway in pathways.values()
+            )
+            for key in (
+                "genomics",
+                "epigenomics",
+                "transcriptomics",
+                "proteomics",
+                "metabolomics",
+            )
+        },
     }
 
     manifest_entities: dict[str, dict[str, Any]] = {}
@@ -560,6 +726,15 @@ def build() -> dict[str, Any]:
                             if record["evidence"].get("transcriptomic")
                             else {}
                         ),
+                        **(
+                            {
+                                "MSigDB": record["evidence"]["msigdb"][0][
+                                    "sourceUrl"
+                                ]
+                            }
+                            if record["evidence"].get("msigdb")
+                            else {}
+                        ),
                     },
                 }
             elif entity_type == "cpg":
@@ -633,6 +808,17 @@ def build() -> dict[str, Any]:
                 }
             elif entity_type == "pathway":
                 modules = ["pathways"]
+                layers = [
+                    {
+                        "key": item["key"],
+                        "sources": [
+                            f"{item['memberCount']} direct "
+                            f"{item['label'].lower()} member"
+                            f"{'s' if item['memberCount'] != 1 else ''}"
+                        ],
+                    }
+                    for item in record.get("modalitySupport", [])
+                ]
                 aliases = [
                     member["symbol"]
                     for member in record.get("genes", [])
@@ -650,6 +836,8 @@ def build() -> dict[str, Any]:
                         )
                         if rows
                     ],
+                    "modalityCount": record.get("modalityCount"),
+                    "modalitySupport": record.get("modalitySupport", []),
                     "sourceUrl": record["recordUrl"],
                 }
 
@@ -676,6 +864,11 @@ def build() -> dict[str, Any]:
     dump_json(DATA_DIR / "collections.json", collections, pretty=True)
     dump_json(DATA_DIR / "search-index.json", search_index)
     dump_json(DATA_DIR / "selection-audit.json", selection_audit, pretty=True)
+    dump_json(
+        DATA_DIR / "source-selection-report.json",
+        source_selection,
+        pretty=True,
+    )
     dump_json(
         DATA_DIR / "home-summary.json",
         {
@@ -711,12 +904,12 @@ def build() -> dict[str, Any]:
     )
 
     source_paths = [
-        PUBLIC_ATLAS / "data" / "build-report.json",
-        DOWNLOADS / "01_GenAge" / "human_genes" / "genage_human.csv",
-        DOWNLOADS / "02_LongevityMap" / "longevity_genes" / "longevity.csv",
-        DOWNLOADS / "03_cAge" / "13073_2023_1161_MOESM4_ESM.xlsx",
-        DOWNLOADS / "05_tAge" / "41586_2026_10542_MOESM4_ESM.xlsx",
-        PUBLIC_ATLAS / "build" / "derived" / "organage_features.csv",
+        CURATION_WORKBOOK,
+        GENAGE_PATH,
+        LONGEVITY_PATH,
+        EPIGENETIC_PATH,
+        TRANSCRIPTOMIC_PATH,
+        ORGANAGE_PATH,
         DOWNLOADS / "13_MetaboAge" / "variation-data.xlsx",
         DOWNLOADS / "14_ChEBI" / "compounds.tsv.gz",
         DOWNLOADS / "14_ChEBI" / "names.tsv.gz",
@@ -727,21 +920,32 @@ def build() -> dict[str, Any]:
         DOWNLOADS / "16_Reactome" / "ChEBI2Reactome_PE_Pathway.txt",
         DOWNLOADS / "26_HGNC" / "hgnc_complete_set.txt",
         DOWNLOADS / "27_UniProt" / "uniprot_human_9606.tsv.gz",
-        SNAPSHOT_DIR / "ncbi_gene_descriptions.json",
+        MGI_PATH,
+        SNAPSHOT_DIR / "ncbi_gene_source_cache.json",
         SNAPSHOT_DIR / "reactome_pathways.json",
+        *[
+            SNAPSHOT_DIR / "msigdb" / f"{name}.html"
+            for name in MSIGDB_URLS
+        ],
     ]
     manifest = {
         "schemaVersion": SCHEMA_VERSION,
         "generatedAt": datetime.now(UTC).isoformat(timespec="seconds"),
-        "releaseType": "Reduced source-traceable internal static reference",
+        "releaseType": "Q2 source-traceable static reference",
         "geneSelection": {
             "publishedCount": len(gene_details),
-            "priorityPanel": list(PRIORITY_GENE_SYMBOLS),
-            "fillRule": (
-                "Descending retained evidence-layer breadth, source breadth, "
-                "capped source-record depth, then gene symbol."
+            "selectionRule": (
+                "Union of HGNC-normalized human genes supported by retained "
+                "GenAge, LongevityMap, cAge/bAge, tAge, MSigDB, or OrganAge "
+                "evidence."
             ),
             "auditFile": "selection-audit.json",
+            "sourceSelectionReport": "source-selection-report.json",
+        },
+        "pathwaySelection": {
+            "publishedCount": len(pathways),
+            "minimumIndependentModalities": PATHWAY_MODALITY_MINIMUM,
+            "selectionRule": source_selection["pathways"]["priorityRule"],
         },
         "modules": list(MODULES),
         "entities": manifest_entities,
@@ -754,6 +958,7 @@ def build() -> dict[str, Any]:
             "Only human aging evidence is retained.",
             "Descriptions are copied or deterministically cleaned from cited sources; no generated scientific prose is published.",
             "Gene, protein, and metabolite pathway links require direct human Reactome physical-entity mappings.",
+            "Published candidate pathways require support from at least two independent retained aging-evidence modalities.",
             "No gene-metabolite relationship is inferred from pathway co-membership.",
             "CpG gene annotation does not establish regulation or causality.",
             "Pathway context is not counted as an independent aging association.",

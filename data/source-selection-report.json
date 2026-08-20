@@ -1,0 +1,175 @@
+{
+  "epigenomics": {
+    "endpoints": {
+      "bAge": {
+        "lastSelectedPValue": {
+          "display": "2.07993008893003e-10",
+          "qualifier": "exact",
+          "value": 2.07993008893003e-10
+        },
+        "lastSelectedSourceRow": 503,
+        "mappedGenes": 280,
+        "rowsWithoutApprovedGeneAnnotation": 140,
+        "selectedRows": 500,
+        "sourceRows": 1182,
+        "uniqueCpGs": 500
+      },
+      "cAge": {
+        "lastSelectedPValue": {
+          "display": "3.98e-148",
+          "qualifier": "exact",
+          "value": 3.98e-148
+        },
+        "lastSelectedSourceRow": 503,
+        "mappedGenes": 300,
+        "rowsWithoutApprovedGeneAnnotation": 126,
+        "selectedRows": 500,
+        "sourceRows": 10001,
+        "uniqueCpGs": 500
+      }
+    },
+    "selectedEndpointRows": 1000,
+    "selectionRule": "Top 500 rows per endpoint by source-reported P value; stable source order resolves ties.",
+    "uniqueCpGs": 984,
+    "uniqueMappedGenes": 555
+  },
+  "genAge": {
+    "retainedGenes": 286,
+    "sourceRows": 307
+  },
+  "genAgeCuration": {
+    "mappedGenes": 286,
+    "retainedRows": 286,
+    "sourceRows": 307,
+    "unresolvedSymbols": []
+  },
+  "geneModalityDistribution": {
+    "1": 1866,
+    "2": 97,
+    "3": 3
+  },
+  "longevityMap": {
+    "curationRetainedRows": 256,
+    "retainedGenes": 143,
+    "retainedRecords": 252,
+    "rowMismatches": [],
+    "sourceRows": 550,
+    "unresolvedRows": [
+      244,
+      276,
+      312,
+      357
+    ]
+  },
+  "longevityMapCuration": {
+    "mappedGenes": 143,
+    "retainedRows": 256,
+    "sourceRows": 550,
+    "unresolvedSymbols": [
+      "LOC100631378",
+      "LOC105375494",
+      "LOC105378102",
+      "LOC107987209"
+    ]
+  },
+  "msigdb": {
+    "mappedGenes": 70,
+    "sets": [
+      {
+        "mappedGenes": 54,
+        "mappedRows": 54,
+        "setName": "DEMAGALHAES_AGING_UP",
+        "sourceIdentifiers": 56,
+        "sourceUrl": "https://www.gsea-msigdb.org/gsea/msigdb/human/geneset/DEMAGALHAES_AGING_UP.html?ex=1",
+        "unmappedSourceIdentifiers": [
+          "16061",
+          "360231"
+        ]
+      },
+      {
+        "mappedGenes": 16,
+        "mappedRows": 16,
+        "setName": "DEMAGALHAES_AGING_DN",
+        "sourceIdentifiers": 17,
+        "sourceUrl": "https://www.gsea-msigdb.org/gsea/msigdb/human/geneset/DEMAGALHAES_AGING_DN.html?ex=1",
+        "unmappedSourceIdentifiers": [
+          "436430"
+        ]
+      }
+    ],
+    "sourceIdentifiers": 73
+  },
+  "organAge": {
+    "mappedGenes": 571,
+    "retainedRecords": 611,
+    "sourceGenes": 571,
+    "sourceRows": 611,
+    "unresolvedRows": []
+  },
+  "orthology": {
+    "excludedAmbiguousPairs": 1604,
+    "excludedNonOneToOneClasses": 3147,
+    "oneToOnePairs": 17178,
+    "sourceRows": 46522,
+    "sourceUrl": "https://www.informatics.jax.org/downloads/reports/HOM_MouseHumanSequence.rpt"
+  },
+  "pathways": {
+    "allReactomeDirectCoverage": {
+      "genes": 1428,
+      "metabolites": 46,
+      "proteins": 437
+    },
+    "humanReactomePathways": 2883,
+    "pathwaysByModality": {
+      "epigenomics": 775,
+      "genomics": 982,
+      "metabolomics": 163,
+      "proteomics": 503,
+      "transcriptomics": 818
+    },
+    "priorityRule": "At least two independent retained aging-evidence modalities through direct human Reactome mappings",
+    "publishedPathways": 1154,
+    "publishedPriorityPathwayCoverage": {
+      "genes": 1346,
+      "metabolites": 40,
+      "proteins": 413
+    },
+    "supportDistribution": {
+      "1": 600,
+      "2": 485,
+      "3": 429,
+      "4": 216,
+      "5": 24
+    },
+    "withAtLeastOneRetainedModality": 1754
+  },
+  "selectionRules": {
+    "epigenomics": "Top 500 rows per endpoint by source-reported P value; stable source order resolves ties.",
+    "genomics": "All HGNC-mapped genes retained by the curated GenAge and LongevityMap criteria.",
+    "proteomics": "All HGNC-mapped encoding genes represented by retained OrganAge model features.",
+    "transcriptomics": "First 500 successfully HGNC-mapped human tAge rows ranked by adjusted P value. The two retained MSigDB aging-expression signatures are added as source-defined gene sets."
+  },
+  "tAge": {
+    "lastSelectedAdjustedPValue": {
+      "display": "7.46080311385188e-44",
+      "qualifier": "exact",
+      "value": 7.46080311385188e-44
+    },
+    "lastSelectedGene": "EXOSC9",
+    "lastSelectedSourceRow": 502,
+    "selectedMappedGenes": 500,
+    "selectionRule": "First 500 successfully HGNC-mapped human tAge rows ranked by adjusted P value.",
+    "sourceRows": 8722,
+    "sourceRowsTraversed": 501,
+    "unresolvedBeforeCutoff": [
+      {
+        "sourceEntrezId": 237898,
+        "sourceRow": 433,
+        "sourceSymbol": "Usp32"
+      }
+    ]
+  },
+  "tAgeMsigdbOverlap": 8,
+  "transcriptomicEvidenceGenes": 562,
+  "unifiedGeneCount": 1966
+}

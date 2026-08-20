@@ -1,5 +1,5 @@
-# Publish the Human Aging Atlas V3 static release.
-name: Deploy Human Aging Atlas V3
+# Publish the Human Aging Atlas V4 static release.
+name: Deploy Human Aging Atlas V4
 
 on:
   push:

@@ -68,6 +68,7 @@ RETAINED_EVIDENCE_KEYS = (
     "epigeneticAge",
     "epigeneticMortality",
     "transcriptomic",
+    "msigdb",
     "organAge",
 )
 
@@ -287,11 +288,18 @@ def evidence_layer_summary(gene: dict[str, Any]) -> list[dict[str, Any]]:
         epigenomics.append("bAge")
     if epigenomics:
         layers.append({"key": "epigenomics", "sources": epigenomics})
+    transcriptomics = []
     if any(
         row.get("organism") == "Human"
         for row in evidence.get("transcriptomic", [])
     ):
-        layers.append({"key": "transcriptomics", "sources": ["tAge"]})
+        transcriptomics.append("tAge")
+    if evidence.get("msigdb"):
+        transcriptomics.append("MSigDB")
+    if transcriptomics:
+        layers.append(
+            {"key": "transcriptomics", "sources": transcriptomics}
+        )
     if evidence.get("organAge"):
         layers.append({"key": "proteomics", "sources": ["OrganAge"]})
     return layers
@@ -348,7 +356,7 @@ def load_reactome(
             )
 
     pathways: dict[str, dict[str, Any]] = {}
-    for pathway_id in sorted(gene_members, key=natural_key):
+    for pathway_id in sorted(names, key=natural_key):
         snapshot = descriptions.get(pathway_id, {})
         summary = plain_text(snapshot.get("summary"))
         name = plain_text(snapshot.get("name")) or names[pathway_id]
@@ -370,7 +378,7 @@ def load_reactome(
             "genes": sorted(
                 {
                     row["symbol"]: row
-                    for row in gene_members[pathway_id]
+                    for row in gene_members.get(pathway_id, [])
                 }.values(),
                 key=lambda row: row["symbol"],
             ),
@@ -881,6 +889,16 @@ def source_definitions() -> list[dict[str, Any]]:
             "role": "Human multi-tissue transcriptomic associations",
             "url": TRANSCRIPTOMIC_DATA_URL,
             "publicationUrl": TRANSCRIPTOMIC_PUBLICATION_URL,
+        },
+        {
+            "name": "MSigDB",
+            "group": "Aging evidence",
+            "layer": "transcriptomics",
+            "role": "Published aging-expression UP and DN gene sets",
+            "url": (
+                "https://www.gsea-msigdb.org/gsea/msigdb/human/geneset/"
+                "DEMAGALHAES_AGING_UP.html"
+            ),
         },
         {
             "name": "OrganAge",

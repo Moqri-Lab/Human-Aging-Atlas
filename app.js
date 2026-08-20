@@ -1,6 +1,6 @@
-// Human Aging Atlas V3 static application.
+// Human Aging Atlas V4 static application.
 const app = document.getElementById("app");
-const DATA_VERSION = "18";
+const DATA_VERSION = "q2-v4-20260820";
 const PAGE_SIZE = 100;
 
 const ENTITY_LABELS = {
@@ -357,8 +357,12 @@ function pageHeader(eyebrow, title, description = "") {
     </header>`;
 }
 
-function pluralize(count, singular, plural = `${singular}s`) {
-  return count === 1 ? singular : plural;
+function pluralize(count, singular, plural = "") {
+  if (count === 1) return singular;
+  if (plural) return plural;
+  return /[^aeiou]y$/i.test(singular)
+    ? `${singular.slice(0, -1)}ies`
+    : `${singular}s`;
 }
 
 function resultControls(scope, shown, total, singular, plural) {
@@ -461,7 +465,7 @@ function detailDisclosure(title, content, options = {}) {
   const countLabel =
     count === null
       ? ""
-      : `${count} ${countNoun}${count === 1 ? "" : "s"}`;
+      : `${count} ${pluralize(count, countNoun)}`;
   return `
     <details class="detail-disclosure" ${open ? "open" : ""} ${id ? `id="${id}"` : ""}>
       <summary>
@@ -518,8 +522,15 @@ function sourceLinksForGene(record, layer) {
   if (layer === "transcriptomics") {
     const source = state.collections.sources.find((item) => item.name === "tAge");
     return [
-      sourceLink(source?.publicationUrl, "Nature study"),
-      sourceLink(urls.tAge ?? source?.url, "Supplementary Table 2 (XLSX)"),
+      ...(urls.tAge
+        ? [
+            sourceLink(source?.publicationUrl, "Nature study"),
+            sourceLink(urls.tAge, "Supplementary Table 2 (XLSX)"),
+          ]
+        : []),
+      ...(urls.MSigDB
+        ? [sourceLink(urls.MSigDB, "MSigDB gene set")]
+        : []),
     ]
       .filter(Boolean)
       .join(" ");
@@ -715,6 +726,7 @@ function moduleTableDefinition(moduleKey) {
       headers: [
         moduleSortHeader("id", "Gene symbol"),
         moduleSortHeader("name", "Approved name"),
+        "Transcriptomic evidence",
         "Slope",
         "SE",
         "Pearson r",
@@ -730,6 +742,11 @@ function moduleTableDefinition(moduleKey) {
         return [
           entityLink("gene", record.id, record.id, "table-link", "transcriptomics"),
           escapeHtml(record.name),
+          evidenceBadges(
+            (record.evidenceLayers ?? []).filter(
+              (layer) => layer.key === "transcriptomics",
+            ),
+          ),
           sourcedValue(scientific(tAge.slope), tAge.sourceUrl),
           sourcedValue(scientific(tAge.standardError), tAge.sourceUrl),
           sourcedValue(scientific(tAge.pearsonCorrelation), tAge.sourceUrl),
@@ -738,12 +755,7 @@ function moduleTableDefinition(moduleKey) {
             tAge.sourceUrl,
           ),
           otherLayers.length ? evidenceBadges(otherLayers) : "—",
-          [
-            sourceLink(tAge.sourceUrl, "Supplementary Table 2 (XLSX)"),
-            sourceLink(tAge.publicationUrl, "Nature study"),
-          ]
-            .filter(Boolean)
-            .join(" "),
+          sourceLinksForGene(record, "transcriptomics"),
         ];
       },
     },
@@ -795,12 +807,14 @@ function moduleTableDefinition(moduleKey) {
       headers: [
         moduleSortHeader("id", "Reactome ID"),
         moduleSortHeader("name", "Pathway name"),
+        "Supporting modalities",
         "Related entities",
         "Verify",
       ],
       row: (record) => [
         entityLink("pathway", record.id, record.id, "table-link"),
         escapeHtml(record.name),
+        evidenceBadges(record.evidenceLayers),
         compactCounts([
           {
             count: record.details?.geneCount,
@@ -986,6 +1000,12 @@ function renderGene(record, focus = "") {
     sourceLink(item.sourceUrl, "Supplementary Table 2 (XLSX)"),
     sourceLink(item.publicationUrl, "Nature study"),
   ]);
+  const msigdb = (evidence.msigdb ?? []).map((item) => [
+    escapeHtml(item.sourceSet),
+    escapeHtml(item.direction),
+    sourcedValue(formatValue(item.sourceIdentifier), item.sourceUrl),
+    sourceLink(item.sourceUrl, "MSigDB gene set"),
+  ]);
   const organAge = (evidence.organAge ?? []).map((item) => [
     escapeHtml(item.organ),
     escapeHtml(item.targetName),
@@ -1103,6 +1123,15 @@ function renderGene(record, focus = "") {
       "transcriptomics",
     ),
     detailGroup(
+      "Transcriptomics: MSigDB aging-expression signatures",
+      tableHtml(
+        ["Gene set", "Reported direction", "Source gene ID", "Verify"],
+        msigdb,
+      ),
+      "Genes listed in the retained source-defined aging UP or DN expression signature.",
+      "transcriptomics-msigdb",
+    ),
+    detailGroup(
       "Proteomics: OrganAge",
       tableHtml(
         [
@@ -1129,6 +1158,7 @@ function renderGene(record, focus = "") {
     epigeneticAge.length +
     epigeneticMortality.length +
     transcriptomics.length +
+    msigdb.length +
     organAge.length;
   const connectionGroups = [
     detailGroup(
@@ -1147,7 +1177,9 @@ function renderGene(record, focus = "") {
   ];
   const connectionCount = proteinRows.length + pathwayRows.length;
   const activeModule =
-    focus && moduleDefinition(focus) ? focus : ENTITY_MODULES.gene;
+    focus && moduleDefinition(focus)
+      ? focus
+      : record.evidenceLayers?.[0]?.key ?? "";
   shell(
     `
       ${identityHeader("Human gene", record.symbol, record.name, annotation.hgncUrl, "HGNC")}
@@ -1471,6 +1503,21 @@ function renderMetabolite(record) {
 }
 
 function renderPathway(record) {
+  const supportRows = (record.modalitySupport ?? []).map((item) => {
+    const entityType =
+      item.key === "proteomics"
+        ? "protein"
+        : item.key === "metabolomics"
+          ? "metabolite"
+          : "gene";
+    return [
+      escapeHtml(item.label),
+      formatValue(item.memberCount),
+      (item.memberIds ?? [])
+        .map((id) => indexedEntityLink(entityType, id, id, "table-link"))
+        .join(", "),
+    ];
+  });
   const geneRows = (record.genes ?? []).map((item) => [
     entityLink("gene", item.symbol, item.symbol, "table-link"),
     escapeHtml(item.name),
@@ -1529,6 +1576,7 @@ function renderPathway(record) {
       </section>
       <section class="detail-stack">
         ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], propertyRows), { count: propertyRows.length, countNoun: "field" })}
+        ${detailDisclosure("Supporting aging-evidence modalities", tableHtml(["Modality", "Direct members", "Indexed entities"], supportRows), { count: supportRows.length, countNoun: "modality" })}
         ${groupedDisclosure("Related entities", connectionGroups, { count: geneRows.length + proteinRows.length + metaboliteRows.length, countNoun: "link" })}
       </section>
     `,
@@ -1577,7 +1625,7 @@ function connectionsMap() {
             <text class="node-title node-title-compact" x="445" y="151">Transcriptomics</text>
             <text class="node-source node-source-compact" x="445" y="173">
               <tspan x="445" dy="0">Gene-level expression</tspan>
-              <tspan x="445" dy="14">Human tAge</tspan>
+              <tspan x="445" dy="14">tAge · MSigDB</tspan>
             </text>
           </a>
           <a href="#/module/proteomics" class="svg-node" aria-label="Open Proteomics">
@@ -1633,7 +1681,7 @@ function renderMethods() {
       )}
       <section class="prose-section">
         <h2>Gene selection</h2>
-        <p>A fixed human gene panel retains established aging and longevity searches. Genes are selected reproducibly by evidence-layer breadth, source breadth, source-record depth, and gene symbol. No evidence values are entered by hand.</p>
+        <p>The gene index is the HGNC-normalized union of genes supported by the retained genomics, epigenomics, transcriptomics, and proteomics sources. Source-specific criteria are applied before the union is formed, and provenance is preserved rather than treating the evidence types as equivalent.</p>
       </section>
       <section class="prose-section">
         <h2>Published areas</h2>
@@ -1645,7 +1693,7 @@ function renderMethods() {
       </section>
       <section class="prose-section">
         <h2>Direct pathway mappings</h2>
-        <p>${externalLink("https://reactome.org/", "Reactome")} supplies the human gene, protein, and metabolite pathway mappings. The atlas retains direct physical-entity mappings only. Shared pathway membership is not converted into a gene-metabolite relationship.</p>
+        <p>${externalLink("https://reactome.org/", "Reactome")} supplies the human gene, protein, and metabolite pathway mappings. The published candidate set requires direct support from at least two independent retained aging-evidence modalities. Shared pathway membership is not converted into a gene-metabolite relationship.</p>
       </section>
       <section class="prose-section">
         <h2>Scientific boundaries</h2>
@@ -1717,7 +1765,11 @@ function renderNotFound(type, id) {
 
 async function renderEntity(type, id, focus = "") {
   const activeModule =
-    focus && moduleDefinition(focus) ? focus : ENTITY_MODULES[type];
+    focus && moduleDefinition(focus)
+      ? focus
+      : type === "gene"
+        ? ""
+        : ENTITY_MODULES[type];
   shell(
     `<div class="loading-state">Loading ${escapeHtml(ENTITY_LABELS[type])}...</div>`,
     type,

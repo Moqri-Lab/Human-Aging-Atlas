@@ -1,14 +1,14 @@
 #!/bin/zsh
 
-# Launch the Human Aging Atlas V3 static release locally.
+# Launch the Human Aging Atlas V4 static release locally.
 
 set -u
 
 ATLAS_DIR="$(cd "$(dirname "$0")" && pwd)"
-BUILD_MARKER='name="haa-build" content="v3-internal"'
+BUILD_MARKER='name="haa-build" content="v4"'
 PORT=""
 
-for candidate in 8793 8794 8795; do
+for candidate in 8795 8796 8797; do
   if curl -fsS --max-time 2 "http://127.0.0.1:${candidate}/" 2>/dev/null |
     grep -Fq "${BUILD_MARKER}"; then
     ATLAS_URL="http://127.0.0.1:${candidate}/?launch=local#/atlas"

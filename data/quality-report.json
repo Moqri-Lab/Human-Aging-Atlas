@@ -3,140 +3,140 @@
     "cpg": {
       "agingEvidence": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "chromosome": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "description": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "descriptionSource": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "entityType": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "geneMappings": {
-        "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "fraction": 0.7348,
+        "present": 723,
+        "total": 984
       },
       "genomeBuild": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "id": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "name": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "position": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "provenance": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "sourceDescriptions": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       },
       "url": {
         "fraction": 1.0,
-        "present": 1697,
-        "total": 1697
+        "present": 984,
+        "total": 984
       }
     },
     "gene": {
       "annotation": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "connections": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "coverage": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "description": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "descriptionSource": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "entityType": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "evidence": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "evidenceLayers": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "id": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "name": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "provenance": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "summary": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "summarySource": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       },
       "symbol": {
         "fraction": 1.0,
-        "present": 1000,
-        "total": 1000
+        "present": 1966,
+        "total": 1966
       }
     },
     "metabolite": {
@@ -196,8 +196,8 @@
         "total": 270
       },
       "pathways": {
-        "fraction": 0.1519,
-        "present": 41,
+        "fraction": 0.1481,
+        "present": 40,
         "total": 270
       },
       "provenance": {
@@ -219,159 +219,174 @@
     "pathway": {
       "description": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "descriptionSource": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "entityType": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "genes": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "id": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "metabolites": {
-        "fraction": 0.1022,
-        "present": 150,
-        "total": 1467
+        "fraction": 0.1412,
+        "present": 163,
+        "total": 1154
+      },
+      "modalityCount": {
+        "fraction": 1.0,
+        "present": 1154,
+        "total": 1154
+      },
+      "modalitySupport": {
+        "fraction": 1.0,
+        "present": 1154,
+        "total": 1154
       },
       "name": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "proteins": {
-        "fraction": 0.1697,
-        "present": 249,
-        "total": 1467
+        "fraction": 0.4359,
+        "present": 503,
+        "total": 1154
       },
       "provenance": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "recordUrl": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
+      },
+      "selectionRule": {
+        "fraction": 1.0,
+        "present": 1154,
+        "total": 1154
       },
       "source": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "species": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       },
       "url": {
         "fraction": 1.0,
-        "present": 1467,
-        "total": 1467
+        "present": 1154,
+        "total": 1154
       }
     },
     "protein": {
       "description": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "descriptionSource": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "entityType": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "entryName": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "function": {
-        "fraction": 0.982,
-        "present": 109,
-        "total": 111
+        "fraction": 0.9235,
+        "present": 531,
+        "total": 575
       },
       "functionPubmedIds": {
-        "fraction": 0.7477,
-        "present": 83,
-        "total": 111
+        "fraction": 0.6365,
+        "present": 366,
+        "total": 575
       },
       "geneSymbol": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "id": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "name": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "organAgeEvidence": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "pathways": {
-        "fraction": 0.8468,
-        "present": 94,
-        "total": 111
+        "fraction": 0.7183,
+        "present": 413,
+        "total": 575
       },
       "provenance": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       },
       "url": {
         "fraction": 1.0,
-        "present": 111,
-        "total": 111
+        "present": 575,
+        "total": 575
       }
     }
   },
-  "generatedAt": "2026-08-14T19:19:38+00:00",
+  "generatedAt": "2026-08-20T19:20:00+00:00",
   "sourceDescriptionCoverage": {
     "cpg": {
-      "total": 1697,
-      "withDescription": 1697
+      "total": 984,
+      "withDescription": 984
     },
     "gene": {
-      "total": 1000,
-      "withDescription": 1000
+      "total": 1966,
+      "withDescription": 1966
     },
     "metabolite": {
       "total": 270,
       "withDescription": 270
     },
     "pathway": {
-      "total": 1467,
-      "withDescription": 1467
+      "total": 1154,
+      "withDescription": 1154
     },
     "protein": {
-      "total": 111,
-      "withDescription": 111
+      "total": 575,
+      "withDescription": 575
     }
   }
 }

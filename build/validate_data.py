@@ -16,6 +16,19 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
+from build_data import add_evidence_urls
+from source_loaders import (
+    attach_reactome_metabolites,
+    attach_reactome_proteins,
+    load_chebi,
+    load_hgnc,
+    load_metaboage,
+    natural_key,
+    load_reactome,
+    load_uniprot,
+)
+from v4_gene_sources import build_v4_gene_sources
+
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE = PROJECT_DIR.parent
@@ -31,6 +44,13 @@ EXPECTED_MODULES = {
     "proteomics",
     "metabolomics",
     "pathways",
+}
+EXPECTED_COUNTS = {
+    "gene": 1966,
+    "cpg": 984,
+    "protein": 575,
+    "metabolite": 270,
+    "pathway": 1154,
 }
 FORBIDDEN_GENERATED_PHRASES = (
     "HGNC classifies",
@@ -82,6 +102,7 @@ def checksum_source_path(path: str) -> Path:
         "legacy_atlas/": PUBLIC_ATLAS,
         "atlas_dataset_downloads/files/": DOWNLOADS,
         "human-aging-atlas-v3-internal/": PROJECT_DIR,
+        "human-aging-atlas-v4/": PROJECT_DIR,
     }
     for prefix, root in prefixes.items():
         if path.startswith(prefix):
@@ -704,17 +725,18 @@ def validate_source_replay(
 
     for pathway_id, pathway in entities["pathway"].items():
         snapshot = reactome_snapshot.get(pathway_id)
-        if not snapshot:
-            fail(f"{pathway_id}: missing Reactome description snapshot")
-        expected_description = (
-            plain_text(snapshot.get("summary"))
-            or plain_text(snapshot.get("name"))
-        )
-        require_source_value(
-            pathway.get("description"),
-            expected_description,
-            f"{pathway_id} Reactome description",
-        )
+        if snapshot:
+            expected_description = (
+                plain_text(snapshot.get("summary"))
+                or plain_text(snapshot.get("name"))
+            )
+            require_source_value(
+                pathway.get("description"),
+                expected_description,
+                f"{pathway_id} Reactome description",
+            )
+        elif pathway.get("descriptionSource") != "Reactome pathway name":
+            fail(f"{pathway_id}: unsourced Reactome description fallback")
         for entity_type, members, source_file in (
             ("gene", pathway.get("genes", []), "NCBI2Reactome_PE_Pathway.txt"),
             (
@@ -846,6 +868,22 @@ def validate_gene_evidence(symbol: str, gene: dict[str, Any]) -> None:
             row["publicationUrl"],
             f"{symbol} transcriptomics publication",
         )
+    for row in evidence.get("msigdb", []):
+        require_fields(
+            row,
+            (
+                "sourceSet",
+                "sourceIdentifier",
+                "sourceSymbol",
+                "direction",
+                "organism",
+                "sourceUrl",
+            ),
+            f"{symbol} MSigDB",
+        )
+        if row["organism"] != "Human":
+            fail(f"{symbol}: non-human MSigDB record retained")
+        require_url(row["sourceUrl"], f"{symbol} MSigDB")
     for row in evidence.get("organAge", []):
         require_fields(
             row,
@@ -870,6 +908,273 @@ def validate_gene_evidence(symbol: str, gene: dict[str, Any]) -> None:
         )
 
 
+def independent_pathway_support(
+    pathway: dict[str, Any],
+    genes: dict[str, dict[str, Any]],
+    proteins: dict[str, dict[str, Any]],
+    metabolites: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    gene_symbols = {
+        row["symbol"]
+        for row in pathway.get("genes", [])
+        if row.get("symbol") in genes
+    }
+    support: list[dict[str, Any]] = []
+    for key, label in (
+        ("genomics", "Genomics"),
+        ("epigenomics", "Epigenomics"),
+        ("transcriptomics", "Transcriptomics"),
+    ):
+        members = sorted(
+            symbol
+            for symbol in gene_symbols
+            if key
+            in genes[symbol].get("coverage", {}).get(
+                "retainedModalities", []
+            )
+        )
+        if members:
+            support.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "memberCount": len(members),
+                    "memberIds": members,
+                }
+            )
+    protein_ids = sorted(
+        {
+            row["id"]
+            for row in pathway.get("proteins", [])
+            if row.get("id") in proteins
+        },
+        key=natural_key,
+    )
+    if protein_ids:
+        support.append(
+            {
+                "key": "proteomics",
+                "label": "Proteomics",
+                "memberCount": len(protein_ids),
+                "memberIds": protein_ids,
+            }
+        )
+    metabolite_ids = sorted(
+        {
+            row["id"]
+            for row in pathway.get("metabolites", [])
+            if row.get("id") in metabolites
+        },
+        key=natural_key,
+    )
+    if metabolite_ids:
+        support.append(
+            {
+                "key": "metabolomics",
+                "label": "Metabolomics",
+                "memberCount": len(metabolite_ids),
+                "memberIds": metabolite_ids,
+            }
+        )
+    return support
+
+
+def validate_complete_v4_selection(
+    entities: dict[str, dict[str, dict[str, Any]]],
+    source_report: dict[str, Any],
+) -> None:
+    expected_genes, expected_cpgs, expected_audit, expected_report = (
+        build_v4_gene_sources()
+    )
+    expected_report = json.loads(json.dumps(expected_report))
+    add_evidence_urls(expected_genes)
+    if set(entities["gene"]) != set(expected_genes):
+        fail("published gene identifiers differ from the source-selected union")
+    if set(entities["cpg"]) != set(expected_cpgs):
+        fail("published CpG identifiers differ from the top-500 endpoint selections")
+    for symbol, expected in expected_genes.items():
+        actual = entities["gene"][symbol]
+        for field in ("annotation", "coverage", "evidence"):
+            if actual.get(field) != expected.get(field):
+                fail(f"{symbol}: published {field} differs from source replay")
+    for cpg_id, expected in expected_cpgs.items():
+        if entities["cpg"][cpg_id] != expected:
+            fail(f"{cpg_id}: published CpG record differs from source replay")
+
+    for key, value in expected_report.items():
+        if key == "pathways":
+            continue
+        if source_report.get(key) != value:
+            fail(f"source-selection report differs for {key}")
+
+    _, by_entrez = load_hgnc()
+    all_pathways, _ = load_reactome(set(expected_genes), by_entrez)
+    expected_proteins, _ = load_uniprot(
+        set(expected_genes), expected_genes
+    )
+    expected_proteins = {
+        accession: protein
+        for accession, protein in expected_proteins.items()
+        if expected_genes[protein["geneSymbol"]]
+        .get("evidence", {})
+        .get("organAge")
+        and protein.get("description")
+    }
+    attach_reactome_proteins(all_pathways, expected_proteins)
+    compounds, name_lookup = load_chebi()
+    attach_reactome_metabolites(all_pathways, compounds)
+    aging_metabolites = load_metaboage(compounds, name_lookup)
+    expected_metabolites = {
+        entity_id: compounds[entity_id]
+        for entity_id in aging_metabolites
+        if entity_id in compounds and compounds[entity_id].get("definition")
+    }
+    expected_pathways = {
+        pathway_id: pathway
+        for pathway_id, pathway in all_pathways.items()
+        if len(
+            independent_pathway_support(
+                pathway,
+                expected_genes,
+                expected_proteins,
+                expected_metabolites,
+            )
+        )
+        >= 2
+    }
+    all_support = {
+        pathway_id: independent_pathway_support(
+            pathway,
+            expected_genes,
+            expected_proteins,
+            expected_metabolites,
+        )
+        for pathway_id, pathway in all_pathways.items()
+    }
+    support_distribution: dict[str, int] = {}
+    for support in all_support.values():
+        if support:
+            key = str(len(support))
+            support_distribution[key] = support_distribution.get(key, 0) + 1
+    expected_pathway_report = {
+        "humanReactomePathways": len(all_pathways),
+        "withAtLeastOneRetainedModality": sum(
+            bool(support) for support in all_support.values()
+        ),
+        "priorityRule": (
+            "At least two independent retained aging-evidence modalities "
+            "through direct human Reactome mappings"
+        ),
+        "publishedPathways": len(expected_pathways),
+        "supportDistribution": dict(sorted(support_distribution.items())),
+        "allReactomeDirectCoverage": {
+            "genes": len(
+                {
+                    row["symbol"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("genes", [])
+                    if row.get("symbol") in expected_genes
+                }
+            ),
+            "proteins": len(
+                {
+                    row["id"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("proteins", [])
+                    if row.get("id") in expected_proteins
+                }
+            ),
+            "metabolites": len(
+                {
+                    row["id"]
+                    for pathway in all_pathways.values()
+                    for row in pathway.get("metabolites", [])
+                    if row.get("id") in expected_metabolites
+                }
+            ),
+        },
+        "publishedPriorityPathwayCoverage": {
+            "genes": len(
+                {
+                    row["symbol"]
+                    for pathway in expected_pathways.values()
+                    for row in pathway.get("genes", [])
+                    if row.get("symbol") in expected_genes
+                }
+            ),
+            "proteins": len(
+                {
+                    row["id"]
+                    for pathway in expected_pathways.values()
+                    for row in pathway.get("proteins", [])
+                    if row.get("id") in expected_proteins
+                }
+            ),
+            "metabolites": len(
+                {
+                    row["id"]
+                    for pathway in expected_pathways.values()
+                    for row in pathway.get("metabolites", [])
+                    if row.get("id") in expected_metabolites
+                }
+            ),
+        },
+        "pathwaysByModality": {
+            key: sum(
+                any(item["key"] == key for item in support)
+                for pathway_id, support in all_support.items()
+                if pathway_id in expected_pathways
+            )
+            for key in (
+                "genomics",
+                "epigenomics",
+                "transcriptomics",
+                "proteomics",
+                "metabolomics",
+            )
+        },
+    }
+    if source_report.get("pathways") != expected_pathway_report:
+        fail("pathway selection report differs from independent source replay")
+    for entity_type, expected in (
+        ("protein", expected_proteins),
+        ("metabolite", expected_metabolites),
+        ("pathway", expected_pathways),
+    ):
+        if set(entities[entity_type]) != set(expected):
+            missing = sorted(set(expected) - set(entities[entity_type]))[:5]
+            extra = sorted(set(entities[entity_type]) - set(expected))[:5]
+            fail(
+                f"{entity_type}: source replay identifier mismatch; "
+                f"missing={missing}, extra={extra}"
+            )
+
+    for pathway_id, pathway in entities["pathway"].items():
+        expected_support = independent_pathway_support(
+            expected_pathways[pathway_id],
+            expected_genes,
+            expected_proteins,
+            expected_metabolites,
+        )
+        if pathway.get("modalitySupport") != expected_support:
+            fail(f"{pathway_id}: modality support differs from direct source replay")
+        if pathway.get("modalityCount") != len(expected_support):
+            fail(f"{pathway_id}: modality count is incorrect")
+
+    if len(expected_audit) != EXPECTED_COUNTS["gene"]:
+        fail("source replay did not produce the expected gene audit")
+    mtor = entities["pathway"].get("R-HSA-165159")
+    if not mtor:
+        fail("MTOR signalling is absent from the objective pathway selection")
+    mtor_modalities = {row["key"] for row in mtor["modalitySupport"]}
+    if mtor_modalities != {
+        "genomics",
+        "epigenomics",
+        "transcriptomics",
+    }:
+        fail(f"MTOR signalling support is unexpected: {mtor_modalities}")
+
+
 def validate() -> dict[str, int]:
     json_files = validate_json_release()
     manifest = load_json(DATA_DIR / "manifest.json")
@@ -877,8 +1182,16 @@ def validate() -> dict[str, int]:
     search_index = load_json(DATA_DIR / "search-index.json")
     quality = load_json(DATA_DIR / "quality-report.json")
     audit = load_json(DATA_DIR / "selection-audit.json")
+    source_report = load_json(DATA_DIR / "source-selection-report.json")
     home_summary = load_json(DATA_DIR / "home-summary.json")
     entities = load_entities(manifest)
+
+    if manifest.get("schemaVersion") != 12:
+        fail("V4 release must use schema version 12")
+    if manifest.get("pathwaySelection", {}).get(
+        "minimumIndependentModalities"
+    ) != 2:
+        fail("pathway modality threshold is not recorded as two")
 
     for source in manifest.get("sourceChecksums", []):
         source_path = str(source.get("path", ""))
@@ -897,11 +1210,17 @@ def validate() -> dict[str, int]:
         fail(f"module keys are {module_keys}, expected {EXPECTED_MODULES}")
     if any("reaction" in path.name.lower() for path in (DATA_DIR / "chunks").iterdir()):
         fail("reaction chunk exists in reduced release")
-    if len(entities["gene"]) != 1000:
-        fail("release must contain exactly 1,000 genes")
-    if len(audit) != 1000:
-        fail("selection audit must contain exactly 1,000 genes")
-    if [row["releaseRank"] for row in audit] != list(range(1, 1001)):
+    actual_counts = {
+        entity_type: len(records)
+        for entity_type, records in entities.items()
+    }
+    if actual_counts != EXPECTED_COUNTS:
+        fail(f"entity counts are {actual_counts}, expected {EXPECTED_COUNTS}")
+    if len(audit) != EXPECTED_COUNTS["gene"]:
+        fail("selection audit must contain every published gene")
+    if [row["releaseRank"] for row in audit] != list(
+        range(1, EXPECTED_COUNTS["gene"] + 1)
+    ):
         fail("selection audit ranks are not complete")
 
     index_keys = {(row["type"], row["id"]) for row in search_index}
@@ -912,12 +1231,10 @@ def validate() -> dict[str, int]:
     }
     if index_keys != entity_keys:
         fail("search index and entity records differ")
+    if len(search_index) != sum(EXPECTED_COUNTS.values()):
+        fail("search index does not contain every published entity")
 
-    expected_counts = {
-        entity_type: len(records)
-        for entity_type, records in entities.items()
-    }
-    if home_summary.get("entityCounts") != expected_counts:
+    if home_summary.get("entityCounts") != actual_counts:
         fail("home summary counts differ from entity chunks")
 
     for row in search_index:
@@ -1091,7 +1408,6 @@ def validate() -> dict[str, int]:
                 "description",
                 "descriptionSource",
                 "sourceDescriptions",
-                "geneMappings",
                 "agingEvidence",
                 "url",
             ),
@@ -1282,7 +1598,8 @@ def validate() -> dict[str, int]:
                 "species",
                 "url",
                 "recordUrl",
-                "genes",
+                "modalitySupport",
+                "modalityCount",
             ),
             pathway_id,
         )
@@ -1344,6 +1661,7 @@ def validate() -> dict[str, int]:
             ):
                 fail(f"generated placeholder phrase retained: {value[:100]}")
 
+    validate_complete_v4_selection(entities, source_report)
     validate_source_replay(entities)
 
     return {
