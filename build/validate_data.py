@@ -9,6 +9,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -28,13 +29,21 @@ from source_loaders import (
     load_uniprot,
 )
 from v4_gene_sources import build_v4_gene_sources
+from v4_gene_sources import ORGANAGE_PATH
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE = PROJECT_DIR.parent
 DATA_DIR = PROJECT_DIR / "data"
-DOWNLOADS = WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files"
-PUBLIC_ATLAS = WORKSPACE / "aging-evidence-atlas"
+DOWNLOADS = Path(
+    os.environ.get(
+        "HAA_SOURCE_ROOT",
+        WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files",
+    )
+).expanduser().resolve()
+PUBLIC_ATLAS = Path(
+    os.environ.get("HAA_LEGACY_ATLAS_ROOT", WORKSPACE / "aging-evidence-atlas")
+).expanduser().resolve()
 ORGANAGE_COMMIT = "59303fd0dccc191be1ff34bf0bbf5efd8b90387a"
 EXPECTED_TYPES = {"gene", "cpg", "protein", "metabolite", "pathway"}
 EXPECTED_MODULES = {
@@ -101,6 +110,7 @@ def checksum_source_path(path: str) -> Path:
     prefixes = {
         "legacy_atlas/": PUBLIC_ATLAS,
         "atlas_dataset_downloads/files/": DOWNLOADS,
+        "organage/": ORGANAGE_PATH.parent,
         "human-aging-atlas-v3-internal/": PROJECT_DIR,
         "human-aging-atlas-v4/": PROJECT_DIR,
     }
@@ -320,9 +330,7 @@ def validate_source_replay(
         DOWNLOADS / "05_tAge" / "41586_2026_10542_MOESM4_ESM.xlsx",
         sheet_name="(R) Human aging multi-tissue",
     )
-    organage = pd.read_csv(
-        PUBLIC_ATLAS / "build" / "derived" / "organage_features.csv"
-    )
+    organage = pd.read_csv(ORGANAGE_PATH)
     metaboage = pd.read_excel(
         DOWNLOADS / "13_MetaboAge" / "variation-data.xlsx"
     )

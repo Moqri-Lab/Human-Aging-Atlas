@@ -264,6 +264,7 @@ def field_coverage(records: dict[str, dict[str, Any]]) -> dict[str, Any]:
 def manifest_source_path(path: Path) -> str:
     for root, label in (
         (DOWNLOADS, "atlas_dataset_downloads/files"),
+        (ORGANAGE_PATH.parent, "organage"),
         (PUBLIC_ATLAS, "legacy_atlas"),
         (
             Path(__file__).resolve().parent.parent,

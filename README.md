@@ -1,6 +1,6 @@
 # Human Aging Atlas
 
-**Current release: V4 (August 2026)**
+**Current release: V4 (September 2026)**
 
 The Human Aging Atlas is a source-traceable reference for examining human
 aging evidence across multiple biological layers. V4 brings aging-associated
@@ -29,6 +29,10 @@ V4 prioritizes pathways supported by at least two retained evidence
 modalities. This reproducible rule identifies pathways represented across more
 than one type of aging evidence, but it is not a clinical score or a formal
 pathway-enrichment result.
+
+The Pathways page can be filtered by one or more evidence layers. When several
+layers are selected, a pathway must contain every selected layer. The
+Supporting modalities column can also be sorted by evidence-layer count.
 
 ## V4 evidence framework
 
@@ -72,12 +76,37 @@ Reactome pathway name.
 
 ## Rebuild and validate
 
-Use the workspace Python runtime:
+Python 3.11 or later is required. Create an isolated environment and install the
+two build dependencies:
 
 ```bash
-python3 build/fetch_source_descriptions.py
-python3 build/build_data.py
-python3 build/validate_data.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+The scientific JSON build uses pandas and openpyxl. The Word handoff generator
+also uses python-docx and requires Pandoc on the system. The checked-in JSON
+files are the validated release used by the website. A full
+scientific rebuild additionally requires the checksummed source bundle listed
+in `data/manifest.json`. Point the scripts to that bundle with
+`HAA_SOURCE_ROOT`. The OrganAge-derived feature table can be supplied with
+`HAA_ORGANAGE_FEATURES`. `HAA_LEGACY_ATLAS_ROOT` is only a fallback location
+for the OrganAge feature table and the logo when either is not supplied in the
+current checkout.
+
+```bash
+export HAA_SOURCE_ROOT=/path/to/atlas_dataset_downloads/files
+export HAA_ORGANAGE_FEATURES=/path/to/organage_features.csv
+export HAA_LEGACY_ATLAS_ROOT=/path/to/legacy_atlas
+```
+
+Rebuild and validate with:
+
+```bash
+python build/fetch_source_descriptions.py
+python build/build_data.py
+python build/validate_data.py
 ```
 
 The first command refreshes the local NCBI Gene and Reactome description
@@ -112,6 +141,25 @@ from the retained source snapshots by the build scripts above.
 
 **Live website:** https://moqri-lab.org/Human-Aging-Atlas/
 
+## Project handoff
+
+The complete public-repository continuation specification documents the
+scientific rules, source-selection logic, generated JSON contracts, interface,
+validation, deployment, known limitations, and safe workflow for future
+contributors and AI assistants:
+
+- [Markdown handoff](<docs/Human Aging Atlas Complete Project Handoff and Continuation Prompt.md>)
+- [Word handoff](<docs/Human Aging Atlas Complete Project Handoff and Continuation Prompt.docx>)
+
+The Markdown file is canonical. Regenerate the Word version after editing it:
+
+```bash
+python docs/build_handoff_docx.py
+```
+
+This documentation command requires Pandoc in addition to the packages in
+`requirements.txt`.
+
 ## Contributors
 
 Developed by the Moqri Lab for the Human Aging Atlas project. V4 development
@@ -119,6 +167,12 @@ and data engineering: Rey Zafarnejad, PhD, MS.
 
 ## Run locally
 
-Double-click `Open Human Aging Atlas.command`, or serve this folder with a
-local static HTTP server. The production backend can later generate the same
-records from normalized Parquet tables and PostgreSQL.
+Double-click `Open Human Aging Atlas.command` on macOS, or serve this folder
+with a local static HTTP server:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/#/atlas`. The production backend can later generate
+the same records from normalized Parquet tables and PostgreSQL.

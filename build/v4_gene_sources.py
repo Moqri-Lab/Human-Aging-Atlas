@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import re
 import urllib.parse
 from collections import Counter, defaultdict
@@ -17,7 +18,15 @@ import pandas as pd
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE = PROJECT_DIR.parent
-DOWNLOADS = WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files"
+DOWNLOADS = Path(
+    os.environ.get(
+        "HAA_SOURCE_ROOT",
+        WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files",
+    )
+).expanduser().resolve()
+LEGACY_ATLAS = Path(
+    os.environ.get("HAA_LEGACY_ATLAS_ROOT", WORKSPACE / "aging-evidence-atlas")
+).expanduser().resolve()
 SNAPSHOT_DIR = PROJECT_DIR / "source_snapshots"
 CURATION_WORKBOOK = (
     SNAPSHOT_DIR / "Human Aging and Longevity Atlas Datasets_Extended Version.xlsx"
@@ -26,7 +35,12 @@ EPIGENETIC_PATH = DOWNLOADS / "03_cAge" / "13073_2023_1161_MOESM4_ESM.xlsx"
 TRANSCRIPTOMIC_PATH = DOWNLOADS / "05_tAge" / "41586_2026_10542_MOESM4_ESM.xlsx"
 GENAGE_PATH = DOWNLOADS / "01_GenAge" / "human_genes" / "genage_human.csv"
 LONGEVITY_PATH = DOWNLOADS / "02_LongevityMap" / "longevity_genes" / "longevity.csv"
-ORGANAGE_PATH = WORKSPACE / "aging-evidence-atlas" / "build" / "derived" / "organage_features.csv"
+ORGANAGE_PATH = Path(
+    os.environ.get(
+        "HAA_ORGANAGE_FEATURES",
+        LEGACY_ATLAS / "build" / "derived" / "organage_features.csv",
+    )
+).expanduser().resolve()
 HGNC_PATH = DOWNLOADS / "26_HGNC" / "hgnc_complete_set.txt"
 MGI_PATH = DOWNLOADS / "29_MGI_homology" / "HOM_MouseHumanSequence.rpt"
 

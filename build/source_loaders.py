@@ -10,6 +10,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import warnings
 from collections import defaultdict
@@ -21,8 +22,15 @@ import pandas as pd
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE = PROJECT_DIR.parent
-PUBLIC_ATLAS = WORKSPACE / "aging-evidence-atlas"
-DOWNLOADS = WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files"
+PUBLIC_ATLAS = Path(
+    os.environ.get("HAA_LEGACY_ATLAS_ROOT", WORKSPACE / "aging-evidence-atlas")
+).expanduser().resolve()
+DOWNLOADS = Path(
+    os.environ.get(
+        "HAA_SOURCE_ROOT",
+        WORKSPACE / "outputs" / "atlas_dataset_downloads" / "files",
+    )
+).expanduser().resolve()
 DATA_DIR = PROJECT_DIR / "data"
 CHUNKS_DIR = DATA_DIR / "chunks"
 ASSETS_DIR = PROJECT_DIR / "assets"

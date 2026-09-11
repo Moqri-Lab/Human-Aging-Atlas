@@ -15,10 +15,9 @@ from source_loaders import (
     SNAPSHOT_DIR,
     dump_json,
     load_hgnc,
-    load_public_genes,
     load_reactome,
-    rank_gene_candidates,
 )
+from v4_gene_sources import build_v4_gene_sources
 
 
 USER_AGENT = "Human-Aging-Atlas/3.0 (source snapshot)"
@@ -135,10 +134,8 @@ def fetch_reactome_pathways(pathway_ids: list[str]) -> dict[str, Any]:
 
 
 def main() -> None:
-    genes = load_public_genes()
-    selected_symbols = [
-        symbol for symbol, _ in rank_gene_candidates(genes)[:1000]
-    ]
+    genes, _, _, _ = build_v4_gene_sources()
+    selected_symbols = sorted(genes)
     selected = set(selected_symbols)
     _, by_entrez = load_hgnc()
     pathways, _ = load_reactome(selected, by_entrez)
@@ -153,18 +150,37 @@ def main() -> None:
     pathway_ids = sorted(pathways)
 
     SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
-    ncbi_path = SNAPSHOT_DIR / "ncbi_gene_descriptions.json"
-    existing_ncbi = (
-        json.loads(ncbi_path.read_text(encoding="utf-8"))
-        if ncbi_path.exists()
+    cache_path = SNAPSHOT_DIR / "ncbi_gene_source_cache.json"
+    cache = (
+        json.loads(cache_path.read_text(encoding="utf-8"))
+        if cache_path.exists()
         else {}
     )
-    ncbi = (
-        existing_ncbi
-        if len(existing_ncbi.get("records", {})) == len(gene_ids)
-        else fetch_ncbi_gene_descriptions(gene_ids)
+    missing_gene_ids = [gene_id for gene_id in gene_ids if gene_id not in cache]
+    if missing_gene_ids:
+        cache.update(fetch_ncbi_gene_descriptions(missing_gene_ids)["records"])
+    ncbi = {
+        "source": "NCBI Gene",
+        "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+        "retrievedAt": datetime.now(UTC).isoformat(timespec="seconds"),
+        "records": {
+            gene_id: cache[gene_id]
+            for gene_id in gene_ids
+            if gene_id in cache
+        },
+    }
+    reactome_path = SNAPSHOT_DIR / "reactome_pathways.json"
+    existing_reactome = (
+        json.loads(reactome_path.read_text(encoding="utf-8"))
+        if reactome_path.exists()
+        else {}
     )
-    reactome = fetch_reactome_pathways(pathway_ids)
+    reactome = (
+        existing_reactome
+        if set(existing_reactome.get("records", {})) == set(pathway_ids)
+        else fetch_reactome_pathways(pathway_ids)
+    )
+    dump_json(cache_path, cache, pretty=True)
     dump_json(
         SNAPSHOT_DIR / "ncbi_gene_descriptions.json",
         ncbi,
@@ -181,6 +197,7 @@ def main() -> None:
                 "selectedGenes": len(selected_symbols),
                 "requestedNcbiGenes": len(gene_ids),
                 "receivedNcbiGenes": len(ncbi["records"]),
+                "fetchedMissingNcbiGenes": len(missing_gene_ids),
                 "requestedReactomePathways": len(pathway_ids),
                 "receivedReactomePathways": len(reactome["records"]),
             },

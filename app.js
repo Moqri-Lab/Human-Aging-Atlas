@@ -1,7 +1,15 @@
 // Human Aging Atlas V4 static application.
 const app = document.getElementById("app");
-const DATA_VERSION = "q2-v4-20260820";
+const DATA_VERSION = "q2-v4-20260910";
 const PAGE_SIZE = 100;
+
+const PATHWAY_FILTER_LAYERS = [
+  "genomics",
+  "epigenomics",
+  "transcriptomics",
+  "proteomics",
+  "metabolomics",
+];
 
 const ENTITY_LABELS = {
   gene: "Gene",
@@ -47,6 +55,7 @@ const state = {
     direction: "asc",
     page: 1,
     showAll: false,
+    evidenceLayers: [],
   },
 };
 
@@ -386,6 +395,91 @@ function moduleSortHeader(key, label) {
   const active = state.module.sort === key;
   const arrow = active ? (state.module.direction === "asc" ? " ↑" : " ↓") : "";
   return `<button class="sort-button" data-module-sort="${key}">${escapeHtml(label + arrow)}</button>`;
+}
+
+function pathwayEvidenceFilter() {
+  const options = PATHWAY_FILTER_LAYERS.map((key) => {
+    const module = moduleDefinition(key);
+    return `
+      <label class="pathway-filter-option">
+        <input type="checkbox" value="${escapeHtml(key)}" data-pathway-filter-layer />
+        <span>${escapeHtml(module?.label ?? key)}</span>
+        <span class="pathway-filter-count" data-pathway-filter-count="${escapeHtml(key)}"></span>
+      </label>`;
+  }).join("");
+  return `
+    <details class="pathway-filter" id="pathway-filter">
+      <summary>
+        <span>
+          <span class="pathway-filter-label">Evidence layers</span>
+          <span class="pathway-filter-value" id="pathway-filter-value">All pathways</span>
+        </span>
+      </summary>
+      <div class="pathway-filter-menu">
+        <p>Show pathways containing every selected layer.</p>
+        <label class="pathway-filter-option pathway-filter-all">
+          <input type="checkbox" data-pathway-filter-all checked />
+          <span>All pathways</span>
+          <span class="pathway-filter-count" data-pathway-filter-count="all"></span>
+        </label>
+        <div class="pathway-filter-divider"></div>
+        ${options}
+      </div>
+    </details>`;
+}
+
+function updatePathwayFilterUi(baseRecords) {
+  if (state.module.key !== "pathways") return;
+  const selected = state.module.evidenceLayers;
+  const allInput = document.querySelector("[data-pathway-filter-all]");
+  if (allInput) allInput.checked = selected.length === 0;
+  document.querySelectorAll("[data-pathway-filter-layer]").forEach((input) => {
+    input.checked = selected.includes(input.value);
+  });
+  const value = document.getElementById("pathway-filter-value");
+  if (value) {
+    value.textContent = selected.length
+      ? selected
+          .map((key) => moduleDefinition(key)?.label ?? key)
+          .join(" + ")
+      : "All pathways";
+  }
+  const allCount = document.querySelector('[data-pathway-filter-count="all"]');
+  if (allCount) allCount.textContent = baseRecords.length.toLocaleString();
+  PATHWAY_FILTER_LAYERS.forEach((key) => {
+    const count = baseRecords.filter((record) =>
+      record.evidenceLayers?.some((layer) => layer.key === key),
+    ).length;
+    const target = document.querySelector(
+      `[data-pathway-filter-count="${key}"]`,
+    );
+    if (target) target.textContent = count.toLocaleString();
+  });
+}
+
+function bindPathwayFilter() {
+  const allInput = document.querySelector("[data-pathway-filter-all]");
+  const layerInputs = [...document.querySelectorAll("[data-pathway-filter-layer]")];
+  allInput?.addEventListener("change", () => {
+    if (!allInput.checked) {
+      allInput.checked = true;
+      return;
+    }
+    state.module.evidenceLayers = [];
+    state.module.page = 1;
+    state.module.showAll = false;
+    renderModuleResults();
+  });
+  layerInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      state.module.evidenceLayers = layerInputs
+        .filter((item) => item.checked)
+        .map((item) => item.value);
+      state.module.page = 1;
+      state.module.showAll = false;
+      renderModuleResults();
+    });
+  });
 }
 
 function searchRecords(query, moduleKey = "") {
@@ -807,7 +901,7 @@ function moduleTableDefinition(moduleKey) {
       headers: [
         moduleSortHeader("id", "Reactome ID"),
         moduleSortHeader("name", "Pathway name"),
-        "Supporting modalities",
+        moduleSortHeader("evidence", "Supporting modalities"),
         "Related entities",
         "Verify",
       ],
@@ -839,11 +933,23 @@ function renderModuleResults() {
   const host = document.getElementById("module-results");
   if (!host) return;
   const definition = moduleTableDefinition(state.module.key);
-  const records = searchRecords(state.module.query, state.module.key).sort(
+  const baseRecords = searchRecords(state.module.query, state.module.key);
+  const records = baseRecords
+    .filter((record) => {
+      if (state.module.key !== "pathways") return true;
+      return state.module.evidenceLayers.every((key) =>
+        record.evidenceLayers?.some((layer) => layer.key === key),
+      );
+    })
+    .sort(
     (left, right) => {
       const comparison =
         state.module.sort === "name"
           ? naturalCompare(left.name, right.name)
+          : state.module.sort === "evidence"
+            ? (left.evidenceLayers?.length ?? 0) -
+                (right.evidenceLayers?.length ?? 0) ||
+              naturalCompare(left.name, right.name)
           : naturalCompare(left.id, right.id);
       return state.module.direction === "asc" ? comparison : -comparison;
     },
@@ -869,6 +975,7 @@ function renderModuleResults() {
          resultLabels[1],
        )}`
     : `<div class="empty-state">No matching record was found.</div>`;
+  updatePathwayFilterUi(baseRecords);
   bindRevealers();
   host.querySelectorAll("[data-module-sort]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -878,7 +985,7 @@ function renderModuleResults() {
           state.module.direction === "asc" ? "desc" : "asc";
       } else {
         state.module.sort = key;
-        state.module.direction = "asc";
+        state.module.direction = key === "evidence" ? "desc" : "asc";
       }
       renderModuleResults();
     });
@@ -906,13 +1013,17 @@ function renderModule(key) {
     direction: "asc",
     page: 1,
     showAll: false,
+    evidenceLayers: [],
   };
   shell(
     `
       ${pageHeader("Evidence", module.label, module.description)}
-      <section class="module-search-panel">
-        <label for="module-search-input">Search ${escapeHtml(module.label.toLowerCase())}</label>
-        <input id="module-search-input" type="search" autocomplete="off" placeholder="Identifier or source name" />
+      <section class="module-search-panel ${key === "pathways" ? "module-search-with-filter" : ""}">
+        <div class="module-search-field">
+          <label for="module-search-input">Search ${escapeHtml(module.label.toLowerCase())}</label>
+          <input id="module-search-input" type="search" autocomplete="off" placeholder="Identifier, name, or description" />
+        </div>
+        ${key === "pathways" ? pathwayEvidenceFilter() : ""}
       </section>
       <div id="module-results"></div>
     `,
@@ -925,6 +1036,7 @@ function renderModule(key) {
     state.module.showAll = false;
     renderModuleResults();
   });
+  bindPathwayFilter();
   renderModuleResults();
 }
 
