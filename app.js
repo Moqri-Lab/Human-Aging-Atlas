@@ -1687,6 +1687,7 @@ function renderPathway(record) {
         ${sourceTextBlock(record.description, record.url, record.descriptionSource)}
       </section>
       <section class="detail-stack">
+        ${detailDisclosure("Reactome diagram", `<div id="reactome-diagram"></div><p id="reactome-open">${sourceLink(`https://reactome.org/PathwayBrowser/#/${record.id}`, "Open in Reactome")}</p>`, { open: true })}
         ${detailDisclosure("Identifiers and properties", tableHtml(["Field", "Source value"], propertyRows), { count: propertyRows.length, countNoun: "field" })}
         ${detailDisclosure("Supporting aging-evidence modalities", tableHtml(["Modality", "Direct members", "Indexed entities"], supportRows), { count: supportRows.length, countNoun: "modality" })}
         ${groupedDisclosure("Related entities", connectionGroups, { count: geneRows.length + proteinRows.length + metaboliteRows.length, countNoun: "link" })}
@@ -1695,6 +1696,34 @@ function renderPathway(record) {
     "pathway",
     "pathways",
   );
+  showReactomeDiagram(record);
+}
+
+// Shows the interactive Reactome diagram with the pathway's Related entities highlighted.
+// One viewer serves the whole visit and moves into each pathway page, because the
+// Reactome widget breaks when a second viewer is created on the same page.
+let reactomeViewer, reactomeDiagram;
+async function showReactomeDiagram(record) {
+  const holder = document.getElementById("reactome-diagram");
+  const link = document.querySelector("#reactome-open a");
+  if (reactomeViewer) holder.append(reactomeViewer);
+  const ids = [...record.genes.map((g) => g.symbol), ...record.proteins.map((p) => p.id), ...record.metabolites.map((m) => m.id.replace("CHEBI:", ""))];
+  const res = await fetch("https://reactome.org/AnalysisService/identifiers/projection?interactors=false&pageSize=1&page=1",
+    { method: "POST", headers: { "Content-Type": "text/plain" }, body: ids.join("\n") });
+  const { token } = (await res.json()).summary;
+  link.href = `https://reactome.org/PathwayBrowser/#/${record.id}&DTAB=AN&ANALYSIS=${token}`;
+  if (!window.Reactome?.Diagram) await new Promise((resolve) => {
+    window.onReactomeDiagramReady = resolve;
+    document.head.append(Object.assign(document.createElement("script"), { src: "https://reactome.org/DiagramJs/diagram/diagram.nocache.js" }));
+  });
+  if (!holder.isConnected) return;
+  if (!reactomeDiagram) {
+    reactomeViewer = holder.appendChild(Object.assign(document.createElement("div"), { id: "reactome-viewer" }));
+    reactomeDiagram = Reactome.Diagram.create({ proxyPrefix: "https://reactome.org", placeHolder: "reactome-viewer", width: holder.clientWidth, height: Math.max(600, Math.round(window.innerHeight * 0.8)) });
+  }
+  reactomeDiagram.loadDiagram(record.id);
+  // The widget defaults to a 0-0 pathway-size filter, which excludes every pathway; widen it.
+  reactomeDiagram.setAnalysisToken(token, { resource: "TOTAL", min: "1", max: "100000" });
 }
 
 function connectionsMap() {
