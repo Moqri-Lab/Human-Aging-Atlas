@@ -279,6 +279,21 @@ def selected_curation_symbols(
     }
 
 
+def genage_source_url(source_symbol: str) -> str:
+    if not source_symbol:
+        raise ValueError("GenAge source symbol is missing")
+    return "https://genomics.senescence.info/genes/entry.php?hgnc=" + urllib.parse.quote(str(source_symbol), safe="")
+
+
+def longevity_source_url(report_id: Any) -> str:
+    identifier = str(report_id or "").strip()
+    if re.fullmatch(r"[0-9]+", identifier):
+        identifier = "G" + identifier
+    elif not re.fullmatch(r"G[0-9]+", identifier):
+        raise ValueError(f"Unexpected LongevityMap report ID: {report_id!r}")
+    return "https://genomics.senescence.info/longevity/entry.php?id=" + identifier
+
+
 def load_genage(
     selected: set[str],
     approved: dict[str, dict[str, str]],
@@ -307,10 +322,7 @@ def load_genage(
                 for item in str(row.get("why", "")).split(",")
                 if item.strip()
             ],
-            "sourceUrl": (
-                "https://genomics.senescence.info/genes/entry.php?"
-                f"hgnc={urllib.parse.quote(symbol)}"
-            ),
+            "sourceUrl": genage_source_url(clean(row.get("symbol"))),
         }
     return records, {"sourceRows": len(frame), "retainedGenes": len(records)}
 
@@ -357,10 +369,7 @@ def load_longevity(
                 "pubmedUrl": (
                     f"https://pubmed.ncbi.nlm.nih.gov/{pubmed}/" if pubmed else None
                 ),
-                "sourceUrl": (
-                    "https://genomics.senescence.info/longevity/entry.php?"
-                    f"id={urllib.parse.quote(str(report_id or ''))}"
-                ),
+                "sourceUrl": longevity_source_url(report_id),
             }
         )
     for rows in records.values():

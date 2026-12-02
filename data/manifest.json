@@ -5191,7 +5191,7 @@
     "selectionRule": "Union of HGNC-normalized human genes supported by retained GenAge, LongevityMap, cAge/bAge, tAge, MSigDB, or OrganAge evidence.",
     "sourceSelectionReport": "source-selection-report.json"
   },
-  "generatedAt": "2026-08-20T19:20:00+00:00",
+  "generatedAt": "2026-12-02T16:21:33+00:00",
   "modules": [
     {
       "description": "Curated aging genes and human longevity associations.",
@@ -5293,7 +5293,7 @@
       "sha256": "4509dbcaf5c31cf30df48ad6bb7a83690cc274ab49ec4b1da400c89140bb2bc5"
     },
     {
-      "path": "legacy_atlas/build/derived/organage_features.csv",
+      "path": "organage/organage_features.csv",
       "sha256": "4f56f88a1b85cde97504f245c473251efbe89d8b8aa9ddefe62803e61c2c48b2"
     },
     {

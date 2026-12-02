@@ -20,6 +20,8 @@ from v4_gene_sources import (
     ORGANAGE_PATH,
     TRANSCRIPTOMIC_PATH,
     build_v4_gene_sources,
+    genage_source_url,
+    longevity_source_url,
 )
 from source_loaders import (
     ASSETS_DIR,
@@ -198,16 +200,10 @@ def add_evidence_urls(genes: dict[str, dict[str, Any]]) -> None:
         evidence = gene.get("evidence", {})
         genage = evidence.get("genAgeHuman")
         if genage:
-            genage["sourceUrl"] = (
-                "https://genomics.senescence.info/genes/entry.php?"
-                f"hgnc={symbol}"
-            )
+            genage["sourceUrl"] = genage_source_url(genage["sourceSymbol"])
             genage.pop("geneName", None)
         for record in evidence.get("longevityMap", []):
-            record["sourceUrl"] = (
-                "https://genomics.senescence.info/longevity/entry.php?"
-                f"id={record['reportId']}"
-            )
+            record["sourceUrl"] = longevity_source_url(record["reportId"])
         for key in ("epigeneticAge", "epigeneticMortality"):
             for record in evidence.get(key, []):
                 record["sourceUrl"] = EPIGENETIC_DATA_URL

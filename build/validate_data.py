@@ -28,7 +28,7 @@ from source_loaders import (
     load_reactome,
     load_uniprot,
 )
-from v4_gene_sources import build_v4_gene_sources
+from v4_gene_sources import build_v4_gene_sources, genage_source_url, longevity_source_url
 from v4_gene_sources import ORGANAGE_PATH
 
 
@@ -819,6 +819,8 @@ def validate_gene_evidence(symbol: str, gene: dict[str, Any]) -> None:
             f"{symbol} GenAge",
         )
         require_url(genage["sourceUrl"], f"{symbol} GenAge")
+        if genage["sourceUrl"] != genage_source_url(genage.get("sourceSymbol")):
+            fail(f"{symbol}: GenAge URL does not use the source symbol")
     for row in evidence.get("longevityMap", []):
         require_fields(
             row,
@@ -826,6 +828,8 @@ def validate_gene_evidence(symbol: str, gene: dict[str, Any]) -> None:
             f"{symbol} LongevityMap",
         )
         require_url(row["sourceUrl"], f"{symbol} LongevityMap")
+        if row["sourceUrl"] != longevity_source_url(row["reportId"]):
+            fail(f"{symbol}: LongevityMap URL does not match the source ID")
         if row.get("pubmedUrl"):
             require_url(row["pubmedUrl"], f"{symbol} LongevityMap publication")
     for key in ("epigeneticAge", "epigeneticMortality"):
