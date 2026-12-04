@@ -1,0 +1,129 @@
+name: Report an issue
+description: Report something broken, wrong, confusing or missing, including problems in the source data.
+title: "[Issue] "
+labels:
+  - needs triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve this project. A clear report gets fixed faster.
+
+        **Before you start:** search the open issues. If your issue is already there, add a 👍 and a comment instead of opening a new one.
+
+        **Privacy:** this issue is public. Don't include email addresses, phone numbers, or any personal or health data.
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type of issue
+      description: Pick the one that fits best.
+      options:
+        - "Bug: something is broken (error, crash, page won't load, wrong result)"
+        - "Data: source data is wrong, missing, duplicated, outdated or mismatched"
+        - "Content: text, figure or citation is wrong or out of date"
+        - "Usability: confusing, hard to find or hard to use"
+        - "Accessibility or mobile: hard to use with a phone, keyboard or screen reader"
+        - "Performance: slow to load or respond"
+        - "Missing: a feature or content that should be there"
+        - "Other"
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      description: Describe the problem in one sentence.
+      placeholder: "Search returns no results for hospitals in Puerto Rico"
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: "The page URL, or the file, function, dataset or record ID."
+      placeholder: "https://... or data/catalog.csv row 1234 (CCN 400001)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps someone else can follow to see the same problem.
+      placeholder: |
+        1. Go to ...
+        2. Choose ...
+        3. Click ...
+        4. See ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should have happened, or the correct value.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead. Paste any error message exactly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots and evidence
+      description: "Paste or drag screenshots here. For data or content problems, link the original source that shows the correct value."
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: How widespread is it?
+      description: "Does it happen every time? On one page or many? For one record or a whole group (for example a state, a year or a data source)?"
+      placeholder: "Every time; affects all 52 hospitals in Puerto Rico"
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact on users
+      options:
+        - "High: blocks people or shows wrong information"
+        - "Medium: annoying, but there's a workaround"
+        - "Low: polish or cosmetic"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device or environment
+      description: For bugs and display problems.
+      placeholder: "Chrome 130 on Windows 11; iPhone 15 Safari; Python 3.11 with biolearn 0.9.1"
+
+  - type: textarea
+    id: cause
+    attributes:
+      label: Likely cause and suggested fix (optional)
+      description: "If you have an idea of what's causing it or how to fix it, describe it. This helps whoever picks it up."
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the open issues and this isn't a duplicate.
+          required: true
+        - label: I can reproduce this problem, or I included evidence for it.
+          required: true
+        - label: This report contains no personal or health data.
+          required: true
