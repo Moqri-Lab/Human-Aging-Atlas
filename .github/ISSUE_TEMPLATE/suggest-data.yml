@@ -1,0 +1,62 @@
+name: Suggest data
+description: Suggest a new dataset, data source or update that would make this project more useful.
+title: "[Data] "
+labels:
+  - data
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for suggesting data. Please check the open issues first. Only suggest data that is public or properly licensed, and never personal or patient-level data."
+  - type: input
+    id: name
+    attributes:
+      label: Dataset or source name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: "Where the data lives (https)."
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it contains
+      description: "What is measured, for whom, how many records, which years, and how often it's updated."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: "What question it answers or what gap it fills in this project."
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and access
+      placeholder: "Public domain; CC BY 4.0; requires registration; unknown"
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Format and size
+      placeholder: "CSV, 200 MB; API; Parquet on S3"
+  - type: textarea
+    id: how
+    attributes:
+      label: How it could be added (optional)
+      description: "How it would be matched or joined to the project's existing data, and any cleaning needed."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The data is public or licensed for this use.
+          required: true
+        - label: It contains no personal or patient-level data.
+          required: true
