@@ -266,7 +266,16 @@ def selected_curation_symbols(
         # Every row here is already a GenAge-curated human aging gene; the
         # Include column just reflects whether a reference count had been
         # filled in yet, and 21 genes added in GenAge's 2024 update never
-        # got that count backfilled. Keep all of them.
+        # got that count backfilled. Keep all of them, but still refuse to
+        # silently keep a row that carries no evidence at all, so a future
+        # row that is genuinely unsupported gets caught instead of slipping
+        # through the same way these 21 did.
+        no_evidence = frame[frame["Pubmed"].isna() & frame["why"].isna()]
+        if len(no_evidence):
+            raise RuntimeError(
+                "GenAge rows with no Pubmed ID and no reason recorded: "
+                + ", ".join(no_evidence["Gene"].astype(str))
+            )
         retained = pd.Series(True, index=frame.index)
     else:
         retained = pd.to_numeric(frame["Include"], errors="coerce").eq(1)
