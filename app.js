@@ -214,13 +214,24 @@ async function loadEntity(type, id) {
 }
 
 function parseRoute() {
-  const path = window.location.hash.replace(/^#\/?/, "") || "atlas";
+  const raw = window.location.hash.replace(/^#\/?/, "") || "atlas";
+  const [path, queryString = ""] = raw.split("?");
   const [section, rawId = "", rawFocus = ""] = path.split("/");
   return {
     section,
     id: decodeURIComponent(rawId),
     focus: decodeURIComponent(rawFocus),
+    params: new URLSearchParams(queryString),
   };
+}
+
+function updateRouteQuery(params) {
+  const base = window.location.hash.split("?")[0] || "#/atlas";
+  const queryString = params.toString();
+  const next = queryString ? `${base}?${queryString}` : base;
+  if (next !== window.location.hash) {
+    window.history.replaceState(null, "", next);
+  }
 }
 
 function moduleDefinition(key) {
@@ -457,9 +468,15 @@ function updatePathwayFilterUi(baseRecords) {
   });
 }
 
-function bindPathwayFilter() {
+function bindPathwayFilter(initialLayers = [], onChange = () => {}) {
   const allInput = document.querySelector("[data-pathway-filter-all]");
   const layerInputs = [...document.querySelectorAll("[data-pathway-filter-layer]")];
+  if (initialLayers.length) {
+    layerInputs.forEach((input) => {
+      input.checked = initialLayers.includes(input.value);
+    });
+    if (allInput) allInput.checked = false;
+  }
   allInput?.addEventListener("change", () => {
     if (!allInput.checked) {
       allInput.checked = true;
@@ -468,6 +485,7 @@ function bindPathwayFilter() {
     state.module.evidenceLayers = [];
     state.module.page = 1;
     state.module.showAll = false;
+    onChange();
     renderModuleResults();
   });
   layerInputs.forEach((input) => {
@@ -477,6 +495,7 @@ function bindPathwayFilter() {
         .map((item) => item.value);
       state.module.page = 1;
       state.module.showAll = false;
+      onChange();
       renderModuleResults();
     });
   });
@@ -731,9 +750,10 @@ function renderAtlasGeneTable() {
   });
 }
 
-function renderAtlas() {
+function renderAtlas(params = new URLSearchParams()) {
+  const initialQuery = params.get("q") ?? "";
   state.atlas = {
-    query: "",
+    query: initialQuery,
     sort: "gene",
     direction: "asc",
     page: 1,
@@ -751,7 +771,7 @@ function renderAtlas() {
         <form id="atlas-search-form" class="hero-search">
           <label for="atlas-search-input">Search genes</label>
           <div class="hero-search-row">
-            <input id="atlas-search-input" type="search" autocomplete="off" placeholder="TP53 or tumor protein p53" />
+            <input id="atlas-search-input" type="search" autocomplete="off" placeholder="TP53 or tumor protein p53" value="${escapeHtml(initialQuery)}" />
             <button type="submit">Open first gene</button>
           </div>
         </form>
@@ -766,6 +786,9 @@ function renderAtlas() {
     state.atlas.query = input.value;
     state.atlas.page = 1;
     state.atlas.showAll = false;
+    const next = new URLSearchParams();
+    if (input.value) next.set("q", input.value);
+    updateRouteQuery(next);
     renderAtlasGeneTable();
   });
   form.addEventListener("submit", (event) => {
@@ -1000,20 +1023,25 @@ function renderModuleResults() {
   });
 }
 
-function renderModule(key) {
+function renderModule(key, params = new URLSearchParams()) {
   const module = moduleDefinition(key);
   if (!module) {
     renderNotFound("module", key);
     return;
   }
+  const initialQuery = params.get("q") ?? "";
+  const initialLayers = (params.get("layers") ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
   state.module = {
     key,
-    query: "",
+    query: initialQuery,
     sort: "id",
     direction: "asc",
     page: 1,
     showAll: false,
-    evidenceLayers: [],
+    evidenceLayers: initialLayers,
   };
   shell(
     `
@@ -1021,7 +1049,7 @@ function renderModule(key) {
       <section class="module-search-panel ${key === "pathways" ? "module-search-with-filter" : ""}">
         <div class="module-search-field">
           <label for="module-search-input">Search ${escapeHtml(module.label.toLowerCase())}</label>
-          <input id="module-search-input" type="search" autocomplete="off" placeholder="Identifier, name, or description" />
+          <input id="module-search-input" type="search" autocomplete="off" placeholder="Identifier, name, or description" value="${escapeHtml(initialQuery)}" />
         </div>
         ${key === "pathways" ? pathwayEvidenceFilter() : ""}
       </section>
@@ -1030,13 +1058,22 @@ function renderModule(key) {
     "module",
     key,
   );
+  function syncModuleUrl() {
+    const next = new URLSearchParams();
+    if (state.module.query) next.set("q", state.module.query);
+    if (state.module.evidenceLayers.length) {
+      next.set("layers", state.module.evidenceLayers.join(","));
+    }
+    updateRouteQuery(next);
+  }
   document.getElementById("module-search-input").addEventListener("input", (event) => {
     state.module.query = event.target.value;
     state.module.page = 1;
     state.module.showAll = false;
+    syncModuleUrl();
     renderModuleResults();
   });
-  bindPathwayFilter();
+  bindPathwayFilter(initialLayers, syncModuleUrl);
   renderModuleResults();
 }
 
@@ -1929,10 +1966,10 @@ async function renderEntity(type, id, focus = "") {
 }
 
 async function route() {
-  const { section, id, focus } = parseRoute();
+  const { section, id, focus, params } = parseRoute();
   window.scrollTo(0, 0);
-  if (section === "atlas" || section === "connections") renderAtlas();
-  else if (section === "module") renderModule(id);
+  if (section === "atlas" || section === "connections") renderAtlas(params);
+  else if (section === "module") renderModule(id, params);
   else if (section === "methods") renderMethods();
   else if (section === "sources") renderSources();
   else if (ENTITY_LABELS[section] && id) await renderEntity(section, id, focus);
