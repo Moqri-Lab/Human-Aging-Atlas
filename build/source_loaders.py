@@ -386,7 +386,7 @@ def load_reactome(
             "genes": sorted(
                 {
                     row["symbol"]: row
-                    for row in gene_members.get(pathway_id, [])
+                    for row in reversed(gene_members.get(pathway_id, []))
                 }.values(),
                 key=lambda row: row["symbol"],
             ),
