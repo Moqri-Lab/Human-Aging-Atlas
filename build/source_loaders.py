@@ -509,6 +509,7 @@ def attach_reactome_proteins(
     proteins: dict[str, dict[str, Any]],
 ) -> None:
     path = DOWNLOADS / "16_Reactome" / "UniProt2Reactome_PE_Pathway.txt"
+    seen: set[tuple[str, str]] = set()  # one row per (accession, pathway_id); several physical entities can share it
     with path.open(encoding="utf-8") as handle:
         for source_row, row in enumerate(csv.reader(handle, delimiter="\t"), 1):
             if len(row) < 8 or row[7] != "Homo sapiens":
@@ -516,6 +517,9 @@ def attach_reactome_proteins(
             accession, entity_id, physical_name, pathway_id = row[:4]
             if accession not in proteins or pathway_id not in pathways:
                 continue
+            if (accession, pathway_id) in seen:
+                continue
+            seen.add((accession, pathway_id))
             pathway_url = (
                 f"https://reactome.org/content/detail/{pathway_id}"
             )
@@ -622,6 +626,7 @@ def attach_reactome_metabolites(
     compounds: dict[str, dict[str, Any]],
 ) -> set[str]:
     connected: set[str] = set()
+    seen: set[tuple[str, str]] = set()  # one row per (chebi_id, pathway_id); several physical entities can share it
     path = DOWNLOADS / "16_Reactome" / "ChEBI2Reactome_PE_Pathway.txt"
     with path.open(encoding="utf-8") as handle:
         for source_row, row in enumerate(csv.reader(handle, delimiter="\t"), 1):
@@ -635,6 +640,9 @@ def attach_reactome_metabolites(
             )
             if chebi_id not in compounds:
                 continue
+            if (chebi_id, pathway_id) in seen:
+                continue
+            seen.add((chebi_id, pathway_id))
             connected.add(chebi_id)
             name = re.sub(r"\s*\[[^\]]+\]\s*$", "", physical_name).strip()
             pathway_url = (
