@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import copy
 import csv
 import gzip
 import hashlib
@@ -69,15 +68,6 @@ METABOAGE_DATA_URL = (
 METABOAGE_DOWNLOAD_URL = "https://www.metaboage.info/download/"
 METABOAGE_PUBLICATION_URL = (
     "https://doi.org/10.1007/s10522-020-09892-w"
-)
-RETAINED_EVIDENCE_KEYS = (
-    "genAgeHuman",
-    "longevityMap",
-    "epigeneticAge",
-    "epigeneticMortality",
-    "transcriptomic",
-    "msigdb",
-    "organAge",
 )
 
 
@@ -170,99 +160,6 @@ def load_public_genes() -> dict[str, dict[str, Any]]:
     for path in sorted((PUBLIC_ATLAS / "data").glob("genes-*.json")):
         genes.update(json.loads(path.read_text(encoding="utf-8")))
     return genes
-
-
-def retained_source_flags(gene: dict[str, Any]) -> dict[str, bool]:
-    evidence = gene.get("evidence", {})
-    human_transcriptomic = [
-        record
-        for record in evidence.get("transcriptomic", [])
-        if record.get("organism") == "Human"
-    ]
-    return {
-        "GenAge": bool(evidence.get("genAgeHuman")),
-        "LongevityMap": bool(evidence.get("longevityMap")),
-        "cAge": bool(evidence.get("epigeneticAge")),
-        "bAge": bool(evidence.get("epigeneticMortality")),
-        "tAge": bool(human_transcriptomic),
-        "OrganAge": bool(evidence.get("organAge")),
-    }
-
-
-def gene_selection_metrics(gene: dict[str, Any]) -> dict[str, Any]:
-    evidence = gene.get("evidence", {})
-    sources = retained_source_flags(gene)
-    layers = {
-        "genomics": sources["GenAge"] or sources["LongevityMap"],
-        "epigenomics": sources["cAge"] or sources["bAge"],
-        "transcriptomics": sources["tAge"],
-        "proteomics": sources["OrganAge"],
-    }
-    record_count = 0
-    for key in RETAINED_EVIDENCE_KEYS:
-        value = evidence.get(key)
-        if key == "transcriptomic":
-            value = [
-                record
-                for record in value or []
-                if record.get("organism") == "Human"
-            ]
-        if isinstance(value, dict):
-            record_count += 1
-        elif isinstance(value, list):
-            record_count += len(value)
-    return {
-        "modalityCount": sum(layers.values()),
-        "sourceCount": sum(sources.values()),
-        "recordCount": record_count,
-        "sources": [key for key, present in sources.items() if present],
-        "modalities": [key for key, present in layers.items() if present],
-    }
-
-
-def rank_gene_candidates(
-    genes: dict[str, dict[str, Any]],
-) -> list[tuple[str, dict[str, Any]]]:
-    ranked = []
-    for symbol, gene in genes.items():
-        annotation = gene.get("annotation", {})
-        metrics = gene_selection_metrics(gene)
-        if annotation.get("approvedName") and metrics["sourceCount"]:
-            ranked.append((symbol, metrics))
-    return sorted(
-        ranked,
-        key=lambda item: (
-            -item[1]["modalityCount"],
-            -item[1]["sourceCount"],
-            -min(item[1]["recordCount"], 50),
-            item[0],
-        ),
-    )
-
-
-def prune_gene_record(gene: dict[str, Any]) -> dict[str, Any]:
-    record = copy.deepcopy(gene)
-    evidence = record.get("evidence", {})
-    retained: dict[str, Any] = {}
-    for key in RETAINED_EVIDENCE_KEYS:
-        value = evidence.get(key)
-        if key == "transcriptomic":
-            value = [
-                item
-                for item in value or []
-                if item.get("organism") == "Human"
-            ]
-        if value:
-            retained[key] = value
-    record["evidence"] = retained
-    record.pop("mouseOrtholog", None)
-    metrics = gene_selection_metrics(record)
-    record["coverage"] = {
-        "retainedSources": metrics["sources"],
-        "retainedModalities": metrics["modalities"],
-    }
-    record.pop("statistics", None)
-    return record
 
 
 def load_hgnc() -> tuple[dict[str, dict[str, str]], dict[str, str]]:
