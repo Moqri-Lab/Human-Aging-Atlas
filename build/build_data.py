@@ -45,7 +45,6 @@ from source_loaders import (
     compact_dict,
     dump_json,
     evidence_layer_summary,
-    gene_selection_metrics,
     load_chebi,
     load_hgnc,
     load_metaboage,
@@ -54,8 +53,6 @@ from source_loaders import (
     load_snapshot,
     load_uniprot,
     natural_key,
-    prune_gene_record,
-    rank_gene_candidates,
     sha256,
     source_definitions,
 )
@@ -116,44 +113,6 @@ MODULES = (
         ),
     },
 )
-
-
-def choose_genes(
-    genes: dict[str, dict[str, Any]],
-    ranked: list[tuple[str, dict[str, Any]]],
-) -> tuple[list[str], list[dict[str, Any]]]:
-    ranked_symbols = [symbol for symbol, _ in ranked]
-    priority = [
-        symbol for symbol in PRIORITY_GENE_SYMBOLS if symbol in ranked_symbols
-    ]
-    selected = set(priority)
-    for symbol in ranked_symbols:
-        if len(selected) >= GENE_LIMIT:
-            break
-        selected.add(symbol)
-    selected_symbols = [
-        symbol for symbol in ranked_symbols if symbol in selected
-    ]
-    if len(selected_symbols) != GENE_LIMIT:
-        raise RuntimeError(
-            f"Expected {GENE_LIMIT} genes, found {len(selected_symbols)}"
-        )
-    audit = []
-    priority_set = set(priority)
-    for rank, symbol in enumerate(selected_symbols, 1):
-        audit.append(
-            {
-                "releaseRank": rank,
-                "symbol": symbol,
-                "selectionBasis": (
-                    "Priority aging and longevity reference gene"
-                    if symbol in priority_set
-                    else "Evidence-breadth ranking"
-                ),
-                **gene_selection_metrics(genes[symbol]),
-            }
-        )
-    return selected_symbols, audit
 
 
 def apply_gene_descriptions(
