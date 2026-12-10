@@ -223,7 +223,7 @@ def require_source_value(
         qualifier = normalized_text(actual.get("qualifier"))
         if display == expected_text:
             return
-        if qualifier == "less_than" and expected_text.startswith("<"):
+        if qualifier == "upper_bound" and expected_text.startswith("<"):
             require_source_value(
                 actual.get("value"),
                 expected_text.removeprefix("<"),
