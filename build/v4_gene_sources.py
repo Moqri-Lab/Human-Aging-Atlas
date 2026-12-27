@@ -369,7 +369,7 @@ def load_longevity(
                 "pubmedUrl": (
                     f"https://pubmed.ncbi.nlm.nih.gov/{pubmed}/" if pubmed else None
                 ),
-                "sourceUrl": longevity_source_url(report_id),
+                "sourceUrl": longevity_source_url(report_id) if report_id else None,
             }
         )
     for rows in records.values():
