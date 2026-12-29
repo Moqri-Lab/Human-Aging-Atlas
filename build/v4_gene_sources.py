@@ -625,8 +625,13 @@ def load_tage(
             "humanSymbol": symbol,
             "orthologyClassId": ortholog["homologyClassId"],
             "slope": slope,
+            # A row with no reported slope is unmeasured, not a measured zero; keep that
+            # distinct so the published "direction" never claims a flat association the
+            # source never reported.
             "direction": (
-                "Positive" if slope and slope > 0 else "Negative" if slope and slope < 0 else "Zero"
+                None
+                if slope is None
+                else "Positive" if slope > 0 else "Negative" if slope < 0 else "Zero"
             ),
             "standardError": clean(row.get("SE")),
             "pearsonCorrelation": clean(row.get("Pearson.corr")),
