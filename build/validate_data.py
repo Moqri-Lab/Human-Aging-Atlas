@@ -55,11 +55,11 @@ EXPECTED_MODULES = {
     "pathways",
 }
 EXPECTED_COUNTS = {
-    "gene": 1966,
+    "gene": 1984,
     "cpg": 984,
     "protein": 575,
     "metabolite": 270,
-    "pathway": 1154,
+    "pathway": 1156,
 }
 FORBIDDEN_GENERATED_PHRASES = (
     "HGNC classifies",

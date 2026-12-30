@@ -34,19 +34,19 @@
     "uniqueMappedGenes": 555
   },
   "genAge": {
-    "retainedGenes": 286,
+    "retainedGenes": 307,
     "sourceRows": 307
   },
   "genAgeCuration": {
-    "mappedGenes": 286,
-    "retainedRows": 286,
+    "mappedGenes": 307,
+    "retainedRows": 307,
     "sourceRows": 307,
     "unresolvedSymbols": []
   },
   "geneModalityDistribution": {
-    "1": 1866,
+    "1": 1883,
     "2": 97,
-    "3": 3
+    "3": 4
   },
   "longevityMap": {
     "curationRetainedRows": 256,
@@ -115,33 +115,33 @@
   },
   "pathways": {
     "allReactomeDirectCoverage": {
-      "genes": 1428,
+      "genes": 1445,
       "metabolites": 46,
       "proteins": 437
     },
     "humanReactomePathways": 2883,
     "pathwaysByModality": {
       "epigenomics": 775,
-      "genomics": 982,
+      "genomics": 987,
       "metabolomics": 163,
       "proteomics": 503,
-      "transcriptomics": 818
+      "transcriptomics": 820
     },
     "priorityRule": "At least two independent retained aging-evidence modalities through direct human Reactome mappings",
-    "publishedPathways": 1154,
+    "publishedPathways": 1156,
     "publishedPriorityPathwayCoverage": {
-      "genes": 1346,
+      "genes": 1363,
       "metabolites": 40,
       "proteins": 413
     },
     "supportDistribution": {
-      "1": 600,
-      "2": 485,
-      "3": 429,
+      "1": 604,
+      "2": 484,
+      "3": 432,
       "4": 216,
       "5": 24
     },
-    "withAtLeastOneRetainedModality": 1754
+    "withAtLeastOneRetainedModality": 1760
   },
   "selectionRules": {
     "epigenomics": "Top 500 rows per endpoint by source-reported P value; stable source order resolves ties.",
@@ -171,5 +171,5 @@
   },
   "tAgeMsigdbOverlap": 8,
   "transcriptomicEvidenceGenes": 562,
-  "unifiedGeneCount": 1966
+  "unifiedGeneCount": 1984
 }
