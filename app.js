@@ -1030,10 +1030,17 @@ function renderModule(key, params = new URLSearchParams()) {
     return;
   }
   const initialQuery = params.get("q") ?? "";
-  const initialLayers = (params.get("layers") ?? "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const initialLayers =
+    key === "pathways"
+      ? [
+          ...new Set(
+            (params.get("layers") ?? "")
+              .split(",")
+              .map((item) => item.trim())
+              .filter((item) => PATHWAY_FILTER_LAYERS.includes(item)),
+          ),
+        ]
+      : [];
   state.module = {
     key,
     query: initialQuery,
