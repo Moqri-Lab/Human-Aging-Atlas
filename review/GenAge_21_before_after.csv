@@ -1,0 +1,22 @@
+gene,page_before,genage_before,page_after,genage_after,other_evidence_before,other_evidence_after,other_evidence_preserved
+FGF21,False,False,True,True,,,True
+IKBKB,False,False,True,True,,,True
+GDF11,False,False,True,True,,,True
+TRPV1,False,False,True,True,,,True
+MIF,False,False,True,True,,,True
+HTRA2,True,False,True,True,epigeneticAge; epigeneticMortality,epigeneticAge; epigeneticMortality,True
+SERPINE1,True,False,True,True,longevityMap,longevityMap,True
+NUDT1,False,False,True,True,,,True
+GRN,False,False,True,True,,,True
+GSK3A,False,False,True,True,,,True
+SQSTM1,False,False,True,True,,,True
+EIF5A2,False,False,True,True,,,True
+DGAT1,False,False,True,True,,,True
+RICTOR,False,False,True,True,,,True
+NFE2L1,True,False,True,True,epigeneticMortality; transcriptomic,epigeneticMortality; transcriptomic,True
+CDK7,False,False,True,True,,,True
+SPRTN,False,False,True,True,,,True
+CTF1,False,False,True,True,,,True
+TRAP1,False,False,True,True,,,True
+IFNB1,False,False,True,True,,,True
+MT1E,False,False,True,True,,,True
